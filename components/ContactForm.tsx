@@ -57,8 +57,8 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={onSubmit}>
-      <div className="mono">문의 목적</div>
-      <div className="purpose" style={{ marginTop: 10 }}>
+      <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em' }}>문의 목적</div>
+      <div className="purpose">
         {contactPurposes.map((p) => (
           <button
             type="button"

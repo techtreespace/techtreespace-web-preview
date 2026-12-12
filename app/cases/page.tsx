@@ -2,54 +2,42 @@ import Link from 'next/link';
 import CaseExplorer from '@/components/CaseExplorer';
 import { designThinking, partners, site } from '@/data/site-content';
 
-export const metadata = { title: 'CASES — 실적·소개' };
+export const metadata = { title: 'Cases — 실적·소개' };
 
 export default function CasesPage() {
   return (
     <>
       <div className="page-head">
         <div className="wrap">
-          <div className="page-head__row">
-            <div>
-              <div className="mono">04 — CASES / 실적</div>
-              <h1 className="page-title mt-16">
-                CASES
-                <small>2017년부터 지금까지. 학교·도서관·복지관·협회에서 진행한 수업과 만든 것.</small>
-              </h1>
-            </div>
-            <div className="page-head__meta">
-              <span className="mono">SINCE {site.since}</span>
-              <span className="mono mono--muted mt-8">SEOUL, KR</span>
-            </div>
-          </div>
+          <p className="eyebrow">Cases</p>
+          <h1 className="page-head__title">수업은 현장에서 검증됩니다.</h1>
+          <p className="page-head__lede">
+            2017년부터 지금까지. 학교·도서관·복지관·협회에서 진행한 수업과 만든 것.
+          </p>
         </div>
       </div>
 
-      <section className="section">
-        <CaseExplorer />
+      <section className="section section--tight">
+        <div className="wrap">
+          <CaseExplorer />
+        </div>
       </section>
 
-      {/* 디자인씽킹 5단계 */}
-      <section className="section">
+      {/* 방식 */}
+      <section className="section band">
         <div className="wrap">
-          <div className="sec-head">
-            <div className="sec-label">
-              <div className="mono">METHOD</div>
-              <div className="ko-label mt-8">수업의 방식</div>
+          <div className="section__head">
+            <div>
+              <p className="eyebrow">Method</p>
+              <h2 className="h2 mt-8">디자인씽킹 5단계.</h2>
             </div>
-            <h2>디자인씽킹 5단계.</h2>
-            <p>
-              만들기 전에 쓰는 사람을 봅니다. 문제를 좁히고, 손으로 만들고, 써 보고 고칩니다. 모든
-              트랙이 이 순서를 따릅니다.
-            </p>
           </div>
 
-          <div className="dt-grid">
+          <div className="dt-list">
             {designThinking.map((d) => (
               <div className="dt" key={d.no}>
                 <div className="dt__no">{d.no}</div>
                 <div className="dt__name">{d.name}</div>
-                <div className="dt__en">{d.en}</div>
                 <p className="dt__body">{d.body}</p>
               </div>
             ))}
@@ -57,54 +45,46 @@ export default function CasesPage() {
         </div>
       </section>
 
-      {/* 파트너 + 소개 */}
+      {/* 소개 */}
       <section className="section">
         <div className="wrap">
-          <div className="two-col">
-            <div>
-              <div className="mono">PARTNERS</div>
-              <h2 className="mt-8" style={{ fontSize: 22, letterSpacing: '-0.03em' }}>
-                함께한 곳
-              </h2>
-              <ul className="partners mt-16">
+          <div className="info-grid">
+            <div className="info-block">
+              <p className="eyebrow">Partners</p>
+              <h3 className="mt-8">함께한 곳</h3>
+              <ul className="partner-list">
                 {partners.map((p) => (
                   <li key={p.name}>
-                    <b>{p.name}</b>
+                    <b style={{ fontWeight: 500 }}>{p.name}</b>
                     <span>{p.role}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div>
-              <div className="mono">ABOUT</div>
-              <h2 className="mt-8" style={{ fontSize: 22, letterSpacing: '-0.03em' }}>
-                {site.name}
-              </h2>
-              <table className="table mt-16">
-                <tbody>
-                  <tr>
-                    <th>설립</th>
-                    <td>{site.since}</td>
-                  </tr>
-                  <tr>
-                    <th>소재</th>
-                    <td>{site.address}</td>
-                  </tr>
-                  <tr>
-                    <th>하는 일</th>
-                    <td>메이커·AI·UI/UX 교육 / 교구·브랜드 설계</td>
-                  </tr>
-                  <tr>
-                    <th>브랜드</th>
-                    <td>
-                      <Link className="row__cta" href="/brands">
-                        oscimo · xrover · KITIZ →
-                      </Link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="info-block">
+              <p className="eyebrow">About</p>
+              <h3 className="mt-8">{site.name}</h3>
+              <ul className="partner-list">
+                <li>
+                  <span>설립</span>
+                  <b style={{ fontWeight: 400 }}>{site.since}</b>
+                </li>
+                <li>
+                  <span>소재</span>
+                  <b style={{ fontWeight: 400 }}>{site.address}</b>
+                </li>
+                <li>
+                  <span>하는 일</span>
+                  <b style={{ fontWeight: 400 }}>메이커·AI·UI/UX 교육 / 교구·브랜드 설계</b>
+                </li>
+                <li>
+                  <span>브랜드</span>
+                  <Link href="/brands" className="link" style={{ borderBottom: 0, paddingBottom: 0 }}>
+                    oscimo · xrover · KITIZ <span className="arw" aria-hidden>→</span>
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
         </div>

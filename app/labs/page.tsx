@@ -1,55 +1,37 @@
 import { labs } from '@/data/site-content';
 
-export const metadata = { title: 'LABS — 웹 랩' };
+export const metadata = { title: 'Labs — 웹 랩' };
 
 export default function LabsPage() {
   return (
     <>
       <div className="page-head">
         <div className="wrap">
-          <div className="page-head__row">
-            <div>
-              <div className="mono">03 — LABS / 실험실</div>
-              <h1 className="page-title mt-16">
-                LABS
-                <small>설치 없이 브라우저에서 여는 실험실. 수업 중에도, 집에서도 같은 화면.</small>
-              </h1>
-            </div>
-            <div className="page-head__meta">
-              <span className="mono">3 LABS</span>
-              <span className="mono mono--muted mt-8">NO INSTALL · FREE</span>
-            </div>
-          </div>
+          <p className="eyebrow">Labs</p>
+          <h1 className="page-head__title">설치 없이 여는 실험실.</h1>
+          <p className="page-head__lede">
+            브라우저에서 바로 열리는 세 개의 랩. 수업에서는 계정 없이 링크만 나눕니다.
+          </p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section--tight">
         <div className="wrap">
-          <div className="lab-list">
+          <div className="lab-grid">
             {labs.map((l) => (
-              <a className="lab" href={l.href} target="_blank" rel="noreferrer" key={l.name}>
-                <div className="row__no">{l.no}</div>
+              <a className="lab-card" href={l.href} target="_blank" rel="noreferrer" key={l.name}>
                 <div>
-                  <div className="lab__tag">{l.tag}</div>
-                  <div className="lab__name">{l.name}</div>
+                  <p className="lab-card__tag">{l.tag}</p>
+                  <h2 className="lab-card__name">{l.name}</h2>
+                  <p className="lab-card__body">{l.summary}</p>
                 </div>
-                <div>
-                  <p className="lab__body">{l.summary}</p>
-                  <div className="row__topics">
-                    {l.points.map((p) => (
-                      <span className="chip" key={p}>
-                        {p}
-                      </span>
-                    ))}
-                  </div>
+                <div className="lab-card__foot">
+                  <span>{l.points.join(' · ')}</span>
+                  <span className="lab-card__open">열기 ↗</span>
                 </div>
-                <div className="lab__go">OPEN ↗</div>
               </a>
             ))}
           </div>
-          <p className="note mt-24">
-            랩은 모두 외부 도메인에서 열립니다. 수업에서는 계정 없이 링크만 배포합니다.
-          </p>
         </div>
       </section>
     </>

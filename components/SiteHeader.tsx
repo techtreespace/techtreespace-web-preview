@@ -2,68 +2,92 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { nav } from '@/data/site-content';
+import { useEffect, useState } from 'react';
+import { nav, site } from '@/data/site-content';
+import { asset } from '@/lib/asset';
 
 export default function SiteHeader() {
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname === `${href}/`;
 
-  return (
-    <header className="topbar">
-      <div className="topbar__inner">
-        <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="테크트리스페이스 홈">
-          <span className="brand__mark">
-            TECHTREE<span>·</span>SPACE
-          </span>
-          <span className="brand__sub">MAKE × LEARN × PLAY × ?</span>
-        </Link>
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-        <nav className="nav" aria-label="주요 메뉴">
-          {nav.map((item, i) => (
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  return (
+    <>
+      <header className="site-header" data-scrolled={scrolled}>
+        <div className="header__inner">
+          <Link href="/" className="header__logo" aria-label="테크트리스페이스 홈" onClick={() => setOpen(false)}>
+            <img src={asset(site.logo)} alt="TechTreeSpace" />
+          </Link>
+
+          <nav className="nav" aria-label="주요 메뉴">
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} data-active={isActive(item.href)}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <Link href="/contact" className="btn header__cta">
+            문의하기
+          </Link>
+
+          <button
+            className="menu-btn"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(true)}
+          >
+            메뉴
+          </button>
+        </div>
+      </header>
+
+      <div className="mobile-menu" id="mobile-menu" data-open={open}>
+        <div className="mobile-menu__top">
+          <Link href="/" onClick={() => setOpen(false)} aria-label="테크트리스페이스 홈">
+            <img src={asset(site.logo)} alt="TechTreeSpace" />
+          </Link>
+          <button className="mobile-menu__close" onClick={() => setOpen(false)}>
+            닫기
+          </button>
+        </div>
+
+        <nav aria-label="모바일 메뉴">
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="nav__item"
               data-active={isActive(item.href)}
-              aria-current={isActive(item.href) ? 'page' : undefined}
+              onClick={() => setOpen(false)}
             >
-              <span className="nav__no">{String(i + 1).padStart(2, '0')}</span>
-              <span>{item.label}</span>
-              <span className="nav__ko">{item.ko}</span>
+              {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="topbar__cta">
-          <Link href="/contact?purpose=school">출강 문의 →</Link>
+        <div className="mobile-menu__foot">
+          <Link href="/contact" className="btn" onClick={() => setOpen(false)}>
+            문의하기
+          </Link>
+          <p className="mobile-menu__mail">{site.email}</p>
         </div>
-
-        <button
-          className="menu-btn"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? 'CLOSE' : 'MENU'} <span className="orange">{open ? '×' : '+'}</span>
-        </button>
       </div>
-
-      <div className="mobile-nav" id="mobile-nav" data-open={open}>
-        <ul>
-          {nav.map((item, i) => (
-            <li key={item.href}>
-              <Link href={item.href} onClick={() => setOpen(false)}>
-                <span className="no">{String(i + 1).padStart(2, '0')}</span>
-                <span className="en">{item.label}</span>
-                <span className="ko">{item.ko}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </header>
+    </>
   );
 }
