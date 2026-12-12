@@ -97,15 +97,15 @@ try:
 
         # 내부 링크 전수 확인
         hrefs = page.eval_on_selector_all("a[href^='/']", "els => [...new Set(els.map(e => e.getAttribute('href')))]")
-        base_prefix = UB[len("http://127.0.0.1:8099"):] if not BASE else ""
-        origin = UB[: -len(base_prefix)] if base_prefix else UB
+        from urllib.parse import urlparse
+
+        parsed = urlparse(UB)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
         status = {}
         for h in hrefs:
-            url = h if h.startswith(base_prefix or "/techtreespace-web-preview") else f"{UB}{h}"
-            r = page.request.get(f"{origin}{url}" if url.startswith("/") else url)
-            status[h] = r.status
-            if r.status >= 400:
-                report["issues"].append(f"internal link {h} -> {r.status}")
+            status[h] = page.request.get(f"{origin}{h}").status
+            if status[h] >= 400:
+                report["issues"].append(f"internal link {h} -> {status[h]}")
         report["internal_links"] = status
         ctx.close()
 
