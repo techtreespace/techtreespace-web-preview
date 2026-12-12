@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>물곰 살리기 - Tardigrade Droplet Rescue</title>
+  <style>
+    :root {
+      --bg-dark: #0f1f1c;
+      --panel-bg: rgba(16, 36, 32, 0.88);
+      --accent: #38bdf8;
+      --accent-green: #4ade80;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text-main: #f0fdf4;
+      --text-sub: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #16302b 0%, #091513 100%);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .game-wrapper {
+      position: relative;
+      width: 960px;
+      max-width: 96vw;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(74, 222, 128, 0.25);
+      background: #132a24;
+      transition: box-shadow 0.25s ease;
+    }
+
+    /* 막판 긴박 테두리 펄스 효과 */
+    .game-wrapper.urgent-pulse {
+      animation: urgentBorderPulse 0.65s infinite alternate;
+    }
+
+    @keyframes urgentBorderPulse {
+      from {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(248, 113, 113, 0.45);
+      }
+      to {
+        box-shadow: 0 24px 60px rgba(239, 68, 68, 0.35), 0 0 22px 4px rgba(248, 113, 113, 0.9);
+      }
+    }
+
+    /* 상단 HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 0.95fr 0.9fr 1.05fr auto;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      align-items: center;
+    }
+
+    .hud-box {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 12px;
+      padding: 7px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-value {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    /* 스포이드 물탱크 게이지 바 */
+    .tank-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .tank-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.06s linear, background 0.2s ease;
+    }
+
+    .tank-bar-fill.low {
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+    }
+
+    /* 사운드 토글 버튼 */
+    .sound-btn {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e0f2fe;
+      border-radius: 12px;
+      width: 44px;
+      height: 48px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .timer-urgent {
+      color: var(--danger);
+      animation: pulseText 0.6s infinite alternate;
+    }
+
+    @keyframes pulseText {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .phase-fever {
+      background: rgba(251, 191, 36, 0.25);
+      color: #fde047;
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 600px;
+      cursor: none;
+    }
+
+    /* 오버레이 화면 (시작 / 결과) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 21, 19, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+      cursor: default;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .title-badge {
+      background: rgba(74, 222, 128, 0.16);
+      color: var(--accent-green);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #4ade80 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay p {
+      max-width: 560px;
+      color: #d1fae5;
+      line-height: 1.6;
+      font-size: 15px;
+      margin: 0 0 20px;
+    @media (max-width: 768px) {
+      body {
+        justify-content: flex-start;
+        padding: 8px 0;
+        overflow-y: auto;
+      }
+
+      .game-wrapper {
+        width: 98vw;
+        border-radius: 14px;
+      }
+
+      .hud {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px 10px;
+      }
+
+      .hud-box {
+        padding: 5px 8px;
+      }
+
+      .hud-label {
+        font-size: 10px;
+      }
+
+      .hud-value {
+        font-size: 15px;
+        gap: 4px;
+      }
+
+      .hud-sub {
+        font-size: 10.5px;
+      }
+
+      .sound-btn {
+        width: 100%;
+        height: 38px;
+        font-size: 16px;
+      }
+
+      canvas {
+        height: 64vh;
+        min-height: 400px;
+        max-height: 540px;
+        touch-action: none;
+      }
+
+      .overlay {
+        padding: 16px;
+      }
+
+      .overlay h1 {
+        font-size: 26px;
+      }
+
+      .overlay p {
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .rules-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .rule-card {
+        padding: 10px;
+      }
+
+      .result-stats {
+        gap: 8px;
+      }
+
+      .stat-item {
+        padding: 10px 6px;
+      }
+
+      .stat-item .val {
+        font-size: 18px;
+      }
+
+      .btn-primary {
+        padding: 12px 28px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="gameWrapper" class="game-wrapper">
+  <!-- 상단 HUD -->
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">남은 시간 & 페이즈</div>
+      <div class="hud-value">
+        <span id="hud-time">60.0s</span>
+        <span id="hud-phase" class="phase-badge">1단계 도입</span>
+      </div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">스포이드 수량 (+14%/초 충전)</div>
+      <div class="hud-value">
+        <span id="hud-tank" style="color: #38bdf8;">100%</span>
+        <span class="hud-sub" id="hud-drops-left">(8방울)</span>
+      </div>
+      <div class="tank-bar-bg">
+        <div id="hud-tank-bar" class="tank-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">점수 (최고 <span id="hud-best">0</span>)</div>
+      <div class="hud-value" id="hud-score">0</div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">연속 각성 콤보</div>
+      <div class="hud-value">
+        <span id="hud-combo">0x</span>
+        <span class="hud-sub" id="hud-combo-timer"></span>
+      </div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">깨어난 물곰 (5마리+ 보너스)</div>
+      <div class="hud-value">
+        <span id="hud-awake" style="color: #4ade80;">0</span>
+        <span class="hud-sub" id="hud-total">/ 4 마리</span>
+      </div>
+    </div>
+
+    <button id="soundToggleBtn" class="sound-btn" title="배경음악 및 효과음 켜기/끄기">🔊</button>
+  </div>
+
+  <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+  <!-- 시작 화면 오버레이 -->
+  <div id="startOverlay" class="overlay">
+    <div class="title-badge">현미경 슬라이드 미니게임</div>
+    <h1>물곰 살리기</h1>
+    <p>
+      건조해서 웅크린 <strong>물곰(Tardigrade)</strong> 위에 스포이드로 물방울을 떨어뜨려 깨우세요!<br/>
+      물방울이 작아 수분이 금방 증발하니, 다시 마르기 전에 물방울을 보충해 주어야 합니다.
+    </p>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <strong>1. 스포이드 물탱크 & 투하</strong>
+        <span>1방울당 12% 소모(최대 8연사), 초당 14% 자동 충전! 난사하면 물이 바닥나니 조준해서 투하하세요.</span>
+      </div>
+      <div class="rule-card">
+        <strong>2. 수분 유지 & 재각성</strong>
+        <span>첫 각성 +100점, 재각성 +120점! 수분 35% 이하 긴급 급수 시 +30점 보너스</span>
+      </div>
+      <div class="rule-card">
+        <strong>3. 콤보 & 막판 피버</strong>
+        <span>3초 내 연속 각성 콤보(+25점×콤보), 시간이 줄어들수록 템포가 빨라지며 긴박감이 고조됩니다!</span>
+      </div>
+    </div>
+    <button id="startBtn" class="btn-primary">실험 시작하기 (60초)</button>
+  </div>
+
+  <!-- 결과 화면 오버레이 -->
+  <div id="endOverlay" class="overlay hidden">
+    <div class="title-badge">60초 관찰 종료</div>
+    <div id="rankBanner" class="rank-banner">등급: 숙련 연구원</div>
+    <h1 id="finalScoreTitle">0 점</h1>
+    <div class="result-stats">
+      <div class="stat-item">
+        <div class="label">총 각성 횟수</div>
+        <div class="val" id="statAwakeCount">0회</div>
+      </div>
+      <div class="stat-item">
+        <div class="label">최대 연속 콤보</div>
+        <div class="val" id="statMaxCombo">0x</div>
+      </div>
+      <div class="stat-item">
+        <div class="label">긴급 수분 보충</div>
+        <div class="val" id="statEmergencyRefill">0회</div>
+      </div>
+    </div>
+    <button id="restartBtn" class="btn-primary">다시 도전하기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ==========================================
+  // 1. 게임 밸런스 및 규칙 상수 (튜닝 가능)
+  // ==========================================
+  const CONFIG = {
+    GAME_DURATION: 60.0,         // 제한 시간 (초)
+    DROP_COOLDOWN: 0.22,         // 스포이드 클릭 쿨타임 (초)
+    INPUT_BUFFER: 0.08,          // 선입력 버퍼 (초)
+    DROP_SPEED: 520,             // 물방울 낙하 속도 (px/s)
+    DROP_GRAVITY: 260,           // 물방울 중력 가속 (px/s^2)
+
+    // 스포이드 물탱크(전체 물 용량 및 재충전)
+    TANK_MAX: 100,               // 최대 스포이드 용량 (%)
+    TANK_DROP_COST: 12,          // 1방울 투하 소모량 (%) -> 최대 약 8방울 연속 투하
+    TANK_RECHARGE_RATE: 14,      // 초당 자동 재충전량 (%/초)
+
+    // 점수 체계
+    SCORE_FIRST_AWAKE: 100,      // 첫 각성 점수
+    SCORE_REAWAKE: 120,          // 재각성 점수 (재건조 후 다시 깨움)
+    SCORE_URGENT_REFILL: 30,     // 수분 35% 이하 긴급 급수 점수
+    SCORE_NORMAL_REFILL: 10,     // 수분 35% 초과 일반 급수 점수
+    SCORE_COMBO_UNIT: 25,        // 연속 각성 콤보 단위 점수
+    MAX_COMBO: 10,               // 최대 콤보 상한
+    COMBO_WINDOW: 3.0,           // 연속 각성 인정 시간 (초)
+
+    // 동시 활성 유지 보너스
+    ACTIVE_BONUS_THRESHOLD: 5,   // 동시 활성 물곰 기준 마리수
+    ACTIVE_BONUS_INTERVAL: 3.0,  // 유지 보너스 지급 주기 (초)
+    ACTIVE_BONUS_SCORE: 50,      // 기본 유지 보너스 점수 (4단계는 1.5배)
+
+    // 수분 및 각성 설정
+    MAX_MOISTURE: 100,
+    REFILL_AMOUNT: 38,           // 활성 중 급수 시 회복량
+    URGENT_THRESHOLD: 35,        // 긴급 급수 임계치 (%)
+    HIGH_AWAKE_RATIO: 0.60,      // 60% 이상 활성 시 건조 속도 10% 가속
+
+    // 4단계 난이도 페이즈 (남은 시간 기준)
+    PHASES: [
+      { id: 1, name: '1단계 도입', minTime: 45, maxBears: 6,  spawnInterval: 2.0, dryRate: 12, wakeMin: 1.5, wakeMax: 3.2, bonusMult: 1.0 },
+      { id: 2, name: '2단계 확장', minTime: 30, maxBears: 9,  spawnInterval: 3.0, dryRate: 15, wakeMin: 1.5, wakeMax: 3.5, bonusMult: 1.0 },
+      { id: 3, name: '3단계 압박', minTime: 15, maxBears: 12, spawnInterval: 2.5, dryRate: 19, wakeMin: 1.8, wakeMax: 3.8, bonusMult: 1.0 },
+      { id: 4, name: '4단계 피버', minTime: 0,  maxBears: 15, spawnInterval: 2.0, dryRate: 23, wakeMin: 1.5, wakeMax: 4.0, bonusMult: 1.5 }
+    ]
+  };
+
+  // ==========================================
+  // 2. Web Audio API 사운드 & BGM 엔진
+  // ==========================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.muted = false;
+      this.bgmTimer = null;
+      this.stepIndex = 0;
+      this.isPlayingBGM = false;
+      this.currentBpm = 128;
+      this.isUrgentMode = false;
+
+      // 경쾌한 칩튠 아르페지오 & 베이스 시퀀스 (16스텝)
+      this.melodyNotes = [
+        523.25, 659.25, 783.99, 1046.50, // C5 E5 G5 C6
+        880.00, 783.99, 659.25, 783.99,  // A5 G5 E5 G5
+        587.33, 739.99, 880.00, 1174.66, // D5 F#5 A5 D6
+        987.77, 783.99, 659.25, 587.33   // B5 G5 E5 D5
+      ];
+      this.bassNotes = [
+        130.81, 0, 130.81, 196.00,
+        174.61, 0, 174.61, 220.00,
+        146.83, 0, 146.83, 220.00,
+        196.00, 0, 196.00, 246.94
+      ];
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 0.32;
+        this.masterGain.connect(this.ctx.destination);
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      // iOS 사운드 잠금 해제를 위한 무음 버퍼 탭 재생
+      try {
+        const silentBuffer = this.ctx.createBuffer(1, 1, 22050);
+        const source = this.ctx.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(this.ctx.destination);
+        source.start(0);
+      } catch (err) {}
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.32, this.ctx.currentTime, 0.02);
+      }
+      return this.muted;
+    }
+
+    startBGM() {
+      this.init();
+      this.stopBGM();
+      this.isPlayingBGM = true;
+      this.stepIndex = 0;
+      this.currentBpm = 128;
+      this.isUrgentMode = false;
+      this.scheduleNextStep();
+    }
+
+    stopBGM() {
+      this.isPlayingBGM = false;
+      if (this.bgmTimer) {
+        clearTimeout(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+
+    updateTempo(timeLeft) {
+      // 남은 시간에 따라 점진 가속 (128 BPM -> 15초 시점 146 BPM -> 0초 시점 190 BPM)
+      const elapsedRatio = Math.max(0, Math.min(1, (60 - timeLeft) / 60));
+      if (timeLeft <= 15) {
+        const urgentRatio = (15 - timeLeft) / 15; // 0 -> 1
+        this.currentBpm = 152 + urgentRatio * 38; // 152 -> 190 BPM 급가속
+        this.isUrgentMode = true;
+      } else {
+        this.currentBpm = 128 + elapsedRatio * 24;
+        this.isUrgentMode = false;
+      }
+    }
+
+    scheduleNextStep() {
+      if (!this.isPlayingBGM || !this.ctx) return;
+
+      const step = this.stepIndex % 16;
+      const now = this.ctx.currentTime;
+      const stepDuration = (60 / this.currentBpm) / 4; // 16분음표 길이
+
+      if (!this.muted && this.ctx.state === 'running') {
+        // 1. 아르페지오 리드 멜로디 (막판 15초 이하는 한 옥타브 상승 + 날카로운 펄스감)
+        const baseFreq = this.melodyNotes[step];
+        if (baseFreq > 0) {
+          const freq = this.isUrgentMode ? baseFreq * 2 : baseFreq;
+          this.playTone(freq, now, stepDuration * 0.75, this.isUrgentMode ? 'square' : 'triangle', 0.13);
+        }
+
+        // 2. 베이스라인
+        const bassFreq = this.bassNotes[step];
+        if (bassFreq > 0) {
+          this.playTone(bassFreq, now, stepDuration * 1.3, 'sawtooth', 0.11);
+        }
+
+        // 3. 킥 드럼 (4비트 정박: 0, 4, 8, 12)
+        if (step % 4 === 0) {
+          this.playKick(now);
+        }
+
+        // 4. 하이햇 (엇박 및 막판 16비트 강조)
+        if (step % 2 === 1 || (this.isUrgentMode && step % 2 === 0)) {
+          this.playHiHat(now, step % 4 === 2 ? 0.05 : 0.025);
+        }
+      }
+
+      this.stepIndex++;
+      this.bgmTimer = setTimeout(() => this.scheduleNextStep(), stepDuration * 1000);
+    }
+
+    playTone(freq, startTime, duration, type = 'sine', volume = 0.15) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.01);
+    }
+
+    playKick(startTime) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(140, startTime);
+      osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.11);
+
+      gain.gain.setValueAtTime(0.28, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(startTime);
+      osc.stop(startTime + 0.13);
+    }
+
+    playHiHat(startTime, volume = 0.03) {
+      const bufferSize = this.ctx.sampleRate * 0.03;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 7000;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(volume, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.03);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      noise.start(startTime);
+    }
+
+    // SFX 1: 물방울 투하 ('퐁/똑' 피치 상승)
+    playDrop() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    // SFX 2: 빈 스포이드 클릭 경고 ('삑-삑' 낮은 경고음)
+    playEmptyTank() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      this.playTone(210, now, 0.06, 'sawtooth', 0.22);
+      this.playTone(165, now + 0.065, 0.08, 'sawtooth', 0.22);
+    }
+
+    // SFX 3: 물곰 착탄 스플래시
+    playSplash(isUrgentRefill = false) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      if (isUrgentRefill) {
+        // 긴급 급수 성공 차임
+        this.playTone(587.33, now, 0.09, 'triangle', 0.24);
+        this.playTone(880.00, now + 0.07, 0.14, 'triangle', 0.26);
+      } else {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(560, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+    }
+
+    // SFX 4: 물곰 각성 & 콤보 상승 아르페지오
+    playAwaken(combo = 1) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const pitchBoost = Math.min(1.5, 1 + (combo - 1) * 0.05);
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => {
+        this.playTone(n * pitchBoost, now + idx * 0.045, 0.14, 'triangle', 0.24);
+      });
+    }
+
+    // SFX 5: 마지막 10초 카운트다운 초침/심박 알람
+    playCountdownTick(secondsLeft) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const isFinalFive = secondsLeft <= 5;
+      const freq = isFinalFive ? 1174.66 : 880.00;
+      this.playTone(freq, now, 0.07, 'sine', isFinalFive ? 0.34 : 0.24);
+      if (isFinalFive) {
+        // 마지막 5초는 심장 두근거림 더블 틱
+        this.playTone(freq * 1.25, now + 0.09, 0.07, 'sine', 0.28);
+      }
+    }
+
+    // SFX 6: 게임 종료 팡파레
+    playGameOver() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const fanfare = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      const times = [0, 0.1, 0.2, 0.32, 0.5, 0.64];
+      fanfare.forEach((f, i) => {
+        this.playTone(f, now + times[i], i === fanfare.length - 1 ? 0.45 : 0.14, 'triangle', 0.26);
+      });
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // ==========================================
+  // 3. DOM 및 캔버스 초기화
+  // ==========================================
+  const gameWrapper = document.getElementById('gameWrapper');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const hudTime = document.getElementById('hud-time');
+  const hudPhase = document.getElementById('hud-phase');
+  const hudTank = document.getElementById('hud-tank');
+  const hudDropsLeft = document.getElementById('hud-drops-left');
+  const hudTankBar = document.getElementById('hud-tank-bar');
+  const hudScore = document.getElementById('hud-score');
+  const hudBest = document.getElementById('hud-best');
+  const hudCombo = document.getElementById('hud-combo');
+  const hudComboTimer = document.getElementById('hud-combo-timer');
+  const hudAwake = document.getElementById('hud-awake');
+  const hudTotal = document.getElementById('hud-total');
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const endOverlay = document.getElementById('endOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let bestScore = Number(localStorage.getItem('tardigrade_best_score') || 0);
+  hudBest.textContent = bestScore.toLocaleString();
+
+  // ==========================================
+  // 4. 게임 상태 변수
+  // ==========================================
+  let state = {
+    running: false,
+    timeLeft: CONFIG.GAME_DURATION,
+    lastTickSecond: 11,
+    score: 0,
+    combo: 0,
+    comboTimer: 0,
+    maxCombo: 0,
+    totalAwakeCount: 0,
+    emergencyRefillCount: 0,
+    tankWater: CONFIG.TANK_MAX,
+    pipetteShakeTimer: 0,
+    cooldownTimer: 0,
+    bufferTimer: 0,
+    spawnTimer: 0,
+    activeBonusTimer: 0,
+    mouse: { x: canvas.width / 2, y: 90 },
+    bears: [],
+    droplets: [],
+    ripples: [],
+    floatingTexts: [],
+    bgMoss: []
+  };
+
+  // 배경 이끼/물방울 장식 초기화
+  function initBackgroundMoss() {
+    state.bgMoss = [];
+    for (let i = 0; i < 38; i++) {
+      state.bgMoss.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 14 + Math.random() * 44,
+        alpha: 0.04 + Math.random() * 0.08
+      });
+    }
+  }
+
+  // ==========================================
+  // 5. 페이즈 및 물곰 생성 유틸리티
+  // ==========================================
+  function getCurrentPhase() {
+    for (const p of CONFIG.PHASES) {
+      if (state.timeLeft > p.minTime) return p;
+    }
+    return CONFIG.PHASES[CONFIG.PHASES.length - 1];
+  }
+
+  function spawnTardigrade() {
+    const marginX = 85;
+    const minY = 175;
+    const maxY = canvas.height - 65;
+    let x = marginX + Math.random() * (canvas.width - marginX * 2);
+    let y = minY + Math.random() * (maxY - minY);
+
+    // 기존 물곰과 겹치지 않도록 최대 25회 위치 탐색
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const cx = marginX + Math.random() * (canvas.width - marginX * 2);
+      const cy = minY + Math.random() * (maxY - minY);
+      const overlap = state.bears.some(b => Math.hypot(b.x - cx, b.y - cy) < 88);
+      if (!overlap) {
+        x = cx;
+        y = cy;
+        break;
+      }
+    }
+
+    state.bears.push({
+      x,
+      y,
+      status: 'DRY',        // 'DRY' | 'WAKING' | 'AWAKE'
+      hasAwakenedBefore: false,
+      moisture: 0,
+      wakeDuration: 0,
+      wakeProgress: 0,
+      animPhase: Math.random() * Math.PI * 2,
+      flip: Math.random() < 0.5 ? 1 : -1,
+      scalePop: 0.3
+    });
+  }
+
+  function addRipple(x, y, color = 'rgba(56, 189, 248, 0.7)') {
+    state.ripples.push({ x, y, r: 6, maxR: 34, life: 1.0, color });
+  }
+
+  function addFloatingText(x, y, text, color = '#ffffff', size = 16) {
+    state.floatingTexts.push({ x, y, text, color, size, life: 1.0 });
+  }
+
+  // ==========================================
+  // 6. 물방울 투하 및 충돌 처리
+  // ==========================================
+  function tryDropWater() {
+    // 물탱크 잔량 부족 검사
+    if (state.tankWater < CONFIG.TANK_DROP_COST) {
+      state.pipetteShakeTimer = 0.28;
+      sound.playEmptyTank();
+      addFloatingText(state.mouse.x, state.mouse.y - 38, '물 부족! 충전 중...', '#f87171', 14);
+      return;
+    }
+
+    if (state.cooldownTimer > 0) {
+      state.bufferTimer = CONFIG.INPUT_BUFFER;
+      return;
+    }
+    executeDropWater();
+  }
+
+  function executeDropWater() {
+    if (state.tankWater < CONFIG.TANK_DROP_COST) {
+      state.pipetteShakeTimer = 0.28;
+      sound.playEmptyTank();
+      return;
+    }
+
+    state.tankWater = Math.max(0, state.tankWater - CONFIG.TANK_DROP_COST);
+    state.cooldownTimer = CONFIG.DROP_COOLDOWN;
+    state.bufferTimer = 0;
+    sound.playDrop();
+
+    state.droplets.push({
+      x: state.mouse.x,
+      y: state.mouse.y + 24,
+      vy: CONFIG.DROP_SPEED * 0.65
+    });
+  }
+
+  function handleDropletHitBear(bear, droplet) {
+    const phase = getCurrentPhase();
+    addRipple(droplet.x, droplet.y, 'rgba(56, 189, 248, 0.85)');
+
+    if (bear.status === 'DRY') {
+      // 건조 -> 각성 대기 전환
+      bear.status = 'WAKING';
+      bear.wakeDuration = phase.wakeMin + Math.random() * (phase.wakeMax - phase.wakeMin);
+      bear.wakeProgress = 0;
+      bear.moisture = CONFIG.MAX_MOISTURE;
+      bear.scalePop = 0.25;
+      sound.playSplash(false);
+      addFloatingText(bear.x, bear.y - 36, '수분 흡수!', '#7dd3fc', 14);
+    } else if (bear.status === 'WAKING') {
+      // 이미 각성 대기 중일 때 추가 급수 시 대기 시간 20% 단축 보너스
+      bear.wakeProgress = Math.min(bear.wakeDuration, bear.wakeProgress + bear.wakeDuration * 0.2);
+      bear.scalePop = 0.15;
+      sound.playSplash(false);
+      addFloatingText(bear.x, bear.y - 36, '각성 가속!', '#bae6fd', 13);
+    } else if (bear.status === 'AWAKE') {
+      // 활성 상태 수분 보충
+      const isUrgent = bear.moisture <= CONFIG.URGENT_THRESHOLD;
+      bear.moisture = Math.min(CONFIG.MAX_MOISTURE, bear.moisture + CONFIG.REFILL_AMOUNT);
+      bear.scalePop = 0.2;
+      sound.playSplash(isUrgent);
+
+      if (isUrgent) {
+        state.score += CONFIG.SCORE_URGENT_REFILL;
+        state.emergencyRefillCount += 1;
+        addFloatingText(bear.x, bear.y - 38, `긴급 급수 +${CONFIG.SCORE_URGENT_REFILL}`, '#fde047', 16);
+      } else {
+        state.score += CONFIG.SCORE_NORMAL_REFILL;
+        addFloatingText(bear.x, bear.y - 38, `+${CONFIG.SCORE_NORMAL_REFILL}`, '#a7f3d0', 14);
+      }
+    }
+  }
+
+  function awakenBear(bear) {
+    bear.status = 'AWAKE';
+    bear.moisture = CONFIG.MAX_MOISTURE;
+    bear.scalePop = 0.4;
+    state.totalAwakeCount += 1;
+
+    // 콤보 계산
+    if (state.comboTimer > 0) {
+      state.combo = Math.min(CONFIG.MAX_COMBO, state.combo + 1);
+    } else {
+      state.combo = 1;
+    }
+    state.comboTimer = CONFIG.COMBO_WINDOW;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+    sound.playAwaken(state.combo);
+
+    const baseScore = bear.hasAwakenedBefore ? CONFIG.SCORE_REAWAKE : CONFIG.SCORE_FIRST_AWAKE;
+    const comboBonus = state.combo > 1 ? state.combo * CONFIG.SCORE_COMBO_UNIT : 0;
+    const gained = baseScore + comboBonus;
+
+    bear.hasAwakenedBefore = true;
+    state.score += gained;
+
+    addRipple(bear.x, bear.y, 'rgba(74, 222, 128, 0.9)');
+    const label = comboBonus > 0 ? `+${gained} (${state.combo}콤보!)` : `+${gained}`;
+    addFloatingText(bear.x, bear.y - 42, label, '#4ade80', comboBonus > 0 ? 18 : 16);
+  }
+
+  // ==========================================
+  // 7. 업데이트 루프
+  // ==========================================
+  function update(dt) {
+    if (!state.running) return;
+
+    // 시간 감소
+    state.timeLeft = Math.max(0, state.timeLeft - dt);
+    if (state.timeLeft === 0) {
+      endGame();
+      return;
+    }
+
+    // 남은 시간에 따른 BGM 템포 가속 및 막판 긴박 연출
+    sound.updateTempo(state.timeLeft);
+    if (state.timeLeft <= 15) {
+      gameWrapper.classList.add('urgent-pulse');
+    }
+
+    // 마지막 10초 초침 알람
+    const currentCeilSec = Math.ceil(state.timeLeft);
+    if (currentCeilSec <= 10 && currentCeilSec < state.lastTickSecond && currentCeilSec > 0) {
+      state.lastTickSecond = currentCeilSec;
+      sound.playCountdownTick(currentCeilSec);
+    }
+
+    const phase = getCurrentPhase();
+
+    // 스포이드 물탱크 지속 충전
+    if (state.tankWater < CONFIG.TANK_MAX) {
+      state.tankWater = Math.min(CONFIG.TANK_MAX, state.tankWater + CONFIG.TANK_RECHARGE_RATE * dt);
+    }
+
+    // 빈 스포이드 흔들림 타이머 감소
+    if (state.pipetteShakeTimer > 0) {
+      state.pipetteShakeTimer = Math.max(0, state.pipetteShakeTimer - dt);
+    }
+
+    // 쿨타임 및 선입력 버퍼 업데이트
+    if (state.cooldownTimer > 0) {
+      state.cooldownTimer = Math.max(0, state.cooldownTimer - dt);
+    }
+    if (state.bufferTimer > 0) {
+      state.bufferTimer = Math.max(0, state.bufferTimer - dt);
+      if (state.cooldownTimer === 0) {
+        executeDropWater();
+      }
+    }
+
+    // 콤보 타이머
+    if (state.comboTimer > 0) {
+      state.comboTimer = Math.max(0, state.comboTimer - dt);
+      if (state.comboTimer === 0) {
+        state.combo = 0;
+      }
+    }
+
+    // 물곰 추가 스폰
+    if (state.bears.length < phase.maxBears) {
+      state.spawnTimer += dt;
+      if (state.spawnTimer >= phase.spawnInterval) {
+        state.spawnTimer = 0;
+        spawnTardigrade();
+      }
+    }
+
+    // 물방울 이동 및 물곰 충돌 체크
+    for (let i = state.droplets.length - 1; i >= 0; i--) {
+      const d = state.droplets[i];
+      d.vy += CONFIG.DROP_GRAVITY * dt;
+      d.y += d.vy * dt;
+
+      let hit = false;
+      for (const bear of state.bears) {
+        const dx = d.x - bear.x;
+        const dy = d.y - bear.y;
+        // 타원형 히트박스 판정
+        if ((dx * dx) / (44 * 44) + (dy * dy) / (34 * 34) <= 1.0) {
+          handleDropletHitBear(bear, d);
+          hit = true;
+          break;
+        }
+      }
+
+      if (hit) {
+        state.droplets.splice(i, 1);
+        continue;
+      }
+
+      // 바닥 도달 시 증발
+      if (d.y >= canvas.height - 16) {
+        addRipple(d.x, canvas.height - 16, 'rgba(148, 163, 184, 0.35)');
+        state.droplets.splice(i, 1);
+      }
+    }
+
+    // 물곰 상태 업데이트
+    let awakeCount = 0;
+    for (const b of state.bears) {
+      if (b.status === 'AWAKE') awakeCount++;
+    }
+
+    const awakeRatio = state.bears.length > 0 ? awakeCount / state.bears.length : 0;
+    const speedMultiplier = awakeRatio >= CONFIG.HIGH_AWAKE_RATIO ? 1.1 : 1.0;
+
+    for (const b of state.bears) {
+      b.animPhase += dt * (b.status === 'AWAKE' ? 6.5 : 1.5);
+      if (b.scalePop > 0) {
+        b.scalePop = Math.max(0, b.scalePop - dt * 1.4);
+      }
+
+      if (b.status === 'WAKING') {
+        b.wakeProgress += dt;
+        if (b.wakeProgress >= b.wakeDuration) {
+          awakenBear(b);
+        }
+      } else if (b.status === 'AWAKE') {
+        b.moisture -= phase.dryRate * speedMultiplier * dt;
+        if (b.moisture <= 0) {
+          b.moisture = 0;
+          b.status = 'DRY';
+          b.scalePop = 0.2;
+          addFloatingText(b.x, b.y - 32, '재건조됨...', '#94a3b8', 13);
+        }
+      }
+    }
+
+    // 동시 5마리 이상 활성 유지 보너스 (3초마다)
+    if (awakeCount >= CONFIG.ACTIVE_BONUS_THRESHOLD) {
+      state.activeBonusTimer += dt;
+      if (state.activeBonusTimer >= CONFIG.ACTIVE_BONUS_INTERVAL) {
+        state.activeBonusTimer = 0;
+        const bonus = Math.round(CONFIG.ACTIVE_BONUS_SCORE * phase.bonusMult);
+        state.score += bonus;
+        addFloatingText(canvas.width / 2, 70, `동시 ${awakeCount}마리 유지 보너스 +${bonus}!`, '#38bdf8', 18);
+      }
+    } else {
+      state.activeBonusTimer = 0;
+    }
+
+    // 파문 및 플로팅 텍스트 업데이트
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const r = state.ripples[i];
+      r.life -= dt * 2.2;
+      r.r += (r.maxR - r.r) * dt * 8;
+      if (r.life <= 0) state.ripples.splice(i, 1);
+    }
+
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y -= 34 * dt;
+      ft.life -= dt * 1.15;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+
+    updateHUD(awakeCount, phase);
+  }
+
+  function updateHUD(awakeCount = 0, phase = getCurrentPhase()) {
+    hudTime.textContent = `${state.timeLeft.toFixed(1)}s`;
+    if (state.timeLeft <= 10) {
+      hudTime.classList.add('timer-urgent');
+    } else {
+      hudTime.classList.remove('timer-urgent');
+    }
+
+    hudPhase.textContent = phase.name;
+    if (phase.id === 4) {
+      hudPhase.classList.add('phase-fever');
+    } else {
+      hudPhase.classList.remove('phase-fever');
+    }
+
+    // 스포이드 물탱크 HUD 업데이트
+    const tankPct = Math.floor(state.tankWater);
+    const dropsAvailable = Math.floor(state.tankWater / CONFIG.TANK_DROP_COST);
+    hudTank.textContent = `${tankPct}%`;
+    hudDropsLeft.textContent = `(${dropsAvailable}방울)`;
+    hudTankBar.style.width = `${state.tankWater}%`;
+    if (dropsAvailable === 0) {
+      hudTank.style.color = '#f87171';
+      hudTankBar.classList.add('low');
+    } else if (dropsAvailable <= 2) {
+      hudTank.style.color = '#fbbf24';
+      hudTankBar.classList.add('low');
+    } else {
+      hudTank.style.color = '#38bdf8';
+      hudTankBar.classList.remove('low');
+    }
+
+    hudScore.textContent = state.score.toLocaleString();
+    hudCombo.textContent = `${state.combo}x`;
+    hudComboTimer.textContent = state.combo > 0 ? `(${state.comboTimer.toFixed(1)}s)` : '';
+    hudAwake.textContent = String(awakeCount);
+    hudTotal.textContent = `/ ${state.bears.length} 마리`;
+  }
+
+  // ==========================================
+  // 8. 렌더링 (Canvas 2D)
+  // ==========================================
+  function drawBackground() {
+    // 현미경 페트리 접시/이끼 배경
+    const grad = ctx.createRadialGradient(
+      canvas.width / 2, canvas.height / 2, 60,
+      canvas.width / 2, canvas.height / 2, canvas.width * 0.65
+    );
+    grad.addColorStop(0, '#193b33');
+    grad.addColorStop(1, '#0d211c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 현미경 눈금선
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.05)';
+    ctx.lineWidth = 1;
+    const gridSize = 60;
+    for (let x = 0; x < canvas.width; x += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    // 이끼/유기물 원형 패턴
+    for (const m of state.bgMoss) {
+      ctx.fillStyle = `rgba(74, 222, 128, ${m.alpha})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 상단 스포이드 활동 구역 가이드 라인
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(20, 130);
+    ctx.lineTo(canvas.width - 20, 130);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('▲ 스포이드 투하 구역 (클릭 시 아래로 물방울 낙하)', 18, 122);
+  }
+
+  function drawTardigrade(bear) {
+    ctx.save();
+    ctx.translate(bear.x, bear.y);
+    const scale = 1 + bear.scalePop;
+    ctx.scale(scale * bear.flip, scale);
+
+    if (bear.status === 'DRY') {
+      // 건조(웅크린 툰 상태 - Tun)
+      ctx.fillStyle = '#78716c';
+      ctx.strokeStyle = '#a8a29e';
+      ctx.lineWidth = 2;
+
+      // 웅크린 몸통
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 24, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 주름 표현
+      ctx.strokeStyle = '#57534e';
+      ctx.lineWidth = 2;
+      for (const offset of [-10, 0, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(offset, -12);
+        ctx.quadraticCurveTo(offset - 3, 2, offset, 15);
+        ctx.stroke();
+      }
+
+      // 감은 눈 (X 또는 - 모양)
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(10, -2);
+      ctx.lineTo(16, -2);
+      ctx.stroke();
+
+    } else {
+      // 각성 대기(WAKING) 또는 활성(AWAKE) 상태
+      const isAwake = bear.status === 'AWAKE';
+      const legSwing = isAwake ? Math.sin(bear.animPhase) * 4.5 : Math.sin(bear.animPhase) * 1.2;
+
+      // 수분 보호막 오라
+      ctx.fillStyle = isAwake ? 'rgba(56, 189, 248, 0.16)' : 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 42, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8개 다리 (앞뒤 4쌍 표현)
+      ctx.strokeStyle = isAwake ? '#6ee7b7' : '#7dd3fc';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      const legOffsets = [-22, -8, 6, 19];
+      legOffsets.forEach((lx, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(lx, 10);
+        ctx.lineTo(lx + legSwing * dir, 22);
+        ctx.stroke();
+      });
+
+      // 마디진 몸통
+      const bodyGrad = ctx.createLinearGradient(0, -18, 0, 18);
+      if (isAwake) {
+        bodyGrad.addColorStop(0, '#a7f3d0');
+        bodyGrad.addColorStop(1, '#34d399');
+      } else {
+        bodyGrad.addColorStop(0, '#bae6fd');
+        bodyGrad.addColorStop(1, '#38bdf8');
+      }
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = isAwake ? '#059669' : '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 체절 마디 라인
+      ctx.strokeStyle = isAwake ? 'rgba(5, 150, 105, 0.35)' : 'rgba(2, 132, 199, 0.35)';
+      ctx.lineWidth = 2;
+      for (const segX of [-14, 0, 14]) {
+        ctx.beginPath();
+        ctx.moveTo(segX, -16);
+        ctx.quadraticCurveTo(segX - 3, 0, segX, 16);
+        ctx.stroke();
+      }
+
+      // 주둥이(흡입관)
+      ctx.fillStyle = isAwake ? '#6ee7b7' : '#7dd3fc';
+      ctx.beginPath();
+      ctx.ellipse(34, 2, 6, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 표정 (눈)
+      ctx.fillStyle = '#064e3b';
+      if (isAwake) {
+        // 반짝이는 눈
+        ctx.beginPath();
+        ctx.arc(22, -4, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(23, -5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 깨어나는 중 (졸린 반달 눈)
+        ctx.strokeStyle = '#0c4a6e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(22, -3, 3.5, 0, Math.PI);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+
+    // 상태별 게이지 UI (반전 없이 정방향 표시)
+    if (bear.status === 'WAKING') {
+      const ratio = Math.min(1, bear.wakeProgress / bear.wakeDuration);
+      const barW = 54;
+      const barH = 7;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(bear.x - barW / 2, bear.y - 34, barW, barH);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(bear.x - barW / 2, bear.y - 34, barW * ratio, barH);
+    } else if (bear.status === 'AWAKE') {
+      const ratio = Math.max(0, bear.moisture / CONFIG.MAX_MOISTURE);
+      const isUrgent = bear.moisture <= CONFIG.URGENT_THRESHOLD;
+      const barW = 56;
+      const barH = 7;
+
+      // 긴급 건조 임박 링 표시
+      if (isUrgent) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.015);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + pulse * 0.5})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(bear.x, bear.y, 46, 32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      ctx.fillRect(bear.x - barW / 2, bear.y - 35, barW, barH);
+      ctx.fillStyle = isUrgent ? '#fbbf24' : '#38bdf8';
+      ctx.fillRect(bear.x - barW / 2, bear.y - 35, barW * ratio, barH);
+    }
+  }
+
+  function drawDroplets() {
+    for (const d of state.droplets) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+
+      // 물방울 모양 패스
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.bezierCurveTo(8, -2, 8, 8, 0, 8);
+      ctx.bezierCurveTo(-8, 8, -8, -2, 0, -11);
+      ctx.fill();
+      ctx.stroke();
+
+      // 하이라이트
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.arc(-2.5, 1, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawRipplesAndTexts() {
+    for (const r of state.ripples) {
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = Math.max(0, r.life);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.r, r.r * 0.65, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const ft of state.floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = `800 ${ft.size}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function drawPipetteCursor() {
+    const { x, y } = state.mouse;
+    const shakeX = state.pipetteShakeTimer > 0 ? Math.sin(state.pipetteShakeTimer * 65) * 6 : 0;
+    const hasEnoughWater = state.tankWater >= CONFIG.TANK_DROP_COST;
+
+    ctx.save();
+    ctx.translate(x + shakeX, y);
+
+    // 낙하 수직 조준 보조선 (은은하게 표시)
+    const guideGrad = ctx.createLinearGradient(0, 26, 0, 220);
+    guideGrad.addColorStop(0, hasEnoughWater ? 'rgba(56, 189, 248, 0.35)' : 'rgba(248, 113, 113, 0.25)');
+    guideGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.strokeStyle = guideGrad;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 26);
+    ctx.lineTo(0, 220);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 스포이드 고무 벌브 (상단)
+    ctx.fillStyle = hasEnoughWater ? '#f43f5e' : '#64748b';
+    ctx.strokeStyle = '#ffe4e6';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-9, -36, 18, 22, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    // 스포이드 유리관
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+    ctx.strokeStyle = hasEnoughWater ? '#bae6fd' : '#fca5a5';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-6, -14);
+    ctx.lineTo(6, -14);
+    ctx.lineTo(2.5, 22);
+    ctx.lineTo(-2.5, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 전체 물탱크 수위 표시 (유리관 내부 물 높이)
+    const tankRatio = Math.max(0, Math.min(1, state.tankWater / CONFIG.TANK_MAX));
+    const fillHeight = 32 * tankRatio;
+    ctx.fillStyle = hasEnoughWater ? '#38bdf8' : '#ef4444';
+    ctx.fillRect(-3.5, 20 - fillHeight, 7, fillHeight);
+
+    // 스포이드 끝 맺힌 물방울 (쿨타임 완료 + 물 충분 시 표시)
+    const readyRatio = 1 - Math.min(1, state.cooldownTimer / CONFIG.DROP_COOLDOWN);
+    if (readyRatio >= 0.95 && hasEnoughWater) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, 26, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    drawBackground();
+    for (const bear of state.bears) {
+      drawTardigrade(bear);
+    }
+    drawDroplets();
+    drawRipplesAndTexts();
+    if (state.running) {
+      drawPipetteCursor();
+    }
+  }
+
+  // ==========================================
+  // 9. 게임 시작, 종료 및 메인 루프
+  // ==========================================
+  function startGame() {
+    initBackgroundMoss();
+    state.running = true;
+    state.timeLeft = CONFIG.GAME_DURATION;
+    state.lastTickSecond = 11;
+    state.score = 0;
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.maxCombo = 0;
+    state.totalAwakeCount = 0;
+    state.emergencyRefillCount = 0;
+    state.tankWater = CONFIG.TANK_MAX;
+    state.pipetteShakeTimer = 0;
+    state.cooldownTimer = 0;
+    state.bufferTimer = 0;
+    state.spawnTimer = 0;
+    state.activeBonusTimer = 0;
+    state.bears = [];
+    state.droplets = [];
+    state.ripples = [];
+    state.floatingTexts = [];
+
+    gameWrapper.classList.remove('urgent-pulse');
+    sound.startBGM();
+
+    // 1단계 초기 4마리 배치
+    for (let i = 0; i < 4; i++) {
+      spawnTardigrade();
+    }
+
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    lastTimestamp = performance.now();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function endGame() {
+    state.running = false;
+    gameWrapper.classList.remove('urgent-pulse');
+    sound.stopBGM();
+    sound.playGameOver();
+
+    if (state.score > bestScore) {
+      bestScore = state.score;
+      localStorage.setItem('tardigrade_best_score', String(bestScore));
+      hudBest.textContent = bestScore.toLocaleString();
+    }
+
+    let rankText = '등급: 견습 관찰자 (1,500점 미만)';
+    if (state.score >= 6000) {
+      rankText = '등급: 물곰 마스터 연구원 (고수 달성!)';
+    } else if (state.score >= 3500) {
+      rankText = '등급: 숙련 생물학자 (숙련 달성!)';
+    } else if (state.score >= 1500) {
+      rankText = '등급: 현미경 탐험가 (입문 달성!)';
+    }
+
+    document.getElementById('rankBanner').textContent = rankText;
+    document.getElementById('finalScoreTitle').textContent = `${state.score.toLocaleString()} 점`;
+    document.getElementById('statAwakeCount').textContent = `${state.totalAwakeCount}회`;
+    document.getElementById('statMaxCombo').textContent = `${state.maxCombo}x`;
+    document.getElementById('statEmergencyRefill').textContent = `${state.emergencyRefillCount}회`;
+
+    endOverlay.classList.remove('hidden');
+  }
+
+  let lastTimestamp = 0;
+  function gameLoop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+
+    if (state.running) {
+      requestAnimationFrame(gameLoop);
+    }
+  }
+
+  // ==========================================
+  // 10. 입력 이벤트 바인딩
+  // ==========================================
+  function updateMousePos(clientX, clientY, isTouch = false) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    // 모바일 터치 시 손가락에 스포이드와 물곰이 가려지지 않도록 위쪽으로 오프셋 적용
+    const touchOffsetY = isTouch ? -55 : 0;
+    state.mouse.x = Math.max(24, Math.min(canvas.width - 24, (clientX - rect.left) * scaleX));
+    state.mouse.y = Math.max(36, Math.min(canvas.height - 60, (clientY - rect.top) * scaleY + touchOffsetY));
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    updateMousePos(e.clientX, e.clientY, false);
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !state.running) return;
+    updateMousePos(e.clientX, e.clientY, false);
+    tryDropWater();
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (sound.ctx && sound.ctx.state === 'suspended') {
+      sound.ctx.resume();
+    }
+    if (!state.running) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    updateMousePos(touch.clientX, touch.clientY, true);
+    tryDropWater();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (!state.running) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    updateMousePos(touch.clientX, touch.clientY, true);
+  }, { passive: false });
+
+  soundToggleBtn.addEventListener('click', () => {
+    sound.init();
+    const isMuted = sound.toggleMute();
+    soundToggleBtn.textContent = isMuted ? '🔇' : '🔊';
+  });
+
+  const unlockAudioAndStart = (e) => {
+    if (e && e.type === 'touchstart') {
+      e.preventDefault();
+    }
+    sound.init();
+    startGame();
+  };
+
+  startBtn.addEventListener('click', unlockAudioAndStart);
+  startBtn.addEventListener('touchstart', unlockAudioAndStart, { passive: false });
+  restartBtn.addEventListener('click', unlockAudioAndStart);
+  restartBtn.addEventListener('touchstart', unlockAudioAndStart, { passive: false });
+
+  // 초기 배경 렌더링
+  initBackgroundMoss();
+  render();
+})();
+</script>
+</body>
+</html>
