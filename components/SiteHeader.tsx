@@ -37,7 +37,12 @@ export default function SiteHeader() {
 
           <nav className="nav" aria-label="주요 메뉴">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} data-active={isActive(item.href)}>
+              <Link
+                key={item.href}
+                href={item.href}
+                data-active={isActive(item.href)}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
                 {item.label}
               </Link>
             ))}
@@ -74,6 +79,7 @@ export default function SiteHeader() {
               key={item.href}
               href={item.href}
               data-active={isActive(item.href)}
+              aria-current={isActive(item.href) ? 'page' : undefined}
               onClick={() => setOpen(false)}
             >
               {item.label}

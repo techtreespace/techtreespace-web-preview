@@ -653,6 +653,7 @@ img {
 
 .cta-band {
   background: var(--soft);
+  border-top: 1px solid var(--line);
   padding: clamp(52px, 6.5vw, 88px) 0;
 }
 
