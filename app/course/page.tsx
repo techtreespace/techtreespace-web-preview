@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { adminTrust, closing, courses } from '@/data/site-content';
+import ClosingBand from '@/components/ClosingBand';
+import { adminTrust, courses } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export const metadata = { title: 'Course — 코스' };
@@ -13,10 +14,10 @@ export default function CoursePage() {
           <h1 className="page-head__title">
             직접 만든 교구로
             <br />
-            여는 세 갈래 코스.
+            진행하는 세 가지 코스
           </h1>
           <p className="page-head__lede">
-            소리, 로봇, 메이커. 코스마다 쓰는 교구와 차시가 다릅니다. 학교·기관 일정에 맞춰 조정합니다.
+            소리, 로봇, 메이커. 코스마다 쓰는 교구와 차시가 다릅니다. 학교와 기관 일정에 맞춰 조정합니다.
           </p>
         </div>
       </div>
@@ -70,7 +71,7 @@ export default function CoursePage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Supply</p>
-              <h2 className="h2">학급 단위 납품까지.</h2>
+              <h2 className="h2">학급 단위로 납품합니다</h2>
             </div>
             <div className="section__head-side">
               <Link href="/contact?purpose=kit" className="link">
@@ -90,21 +91,7 @@ export default function CoursePage() {
         </div>
       </section>
 
-      <section className="closing">
-        <div className="closing__panel">
-          <h2 className="closing__title">
-            {closing.title[0]}
-            <br />
-            {closing.title[1]}
-          </h2>
-          <p className="closing__note">{closing.note}</p>
-          <div className="closing__action">
-            <Link href={closing.cta.href} className="btn">
-              {closing.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingBand />
     </>
   );
 }

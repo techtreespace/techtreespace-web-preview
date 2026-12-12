@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import ClosingBand from '@/components/ClosingBand';
 import {
   adminTrust,
-  closing,
   courses,
   miniPrograms,
   recommendTable,
@@ -20,7 +20,7 @@ export default function ProgramsPage() {
           <h1 className="page-head__title">
             대상과 차시로
             <br />
-            고르는 수업.
+            고르는 수업
           </h1>
           <p className="page-head__lede">
             2차시 단발부터 8차시 장기까지. 견적과 행정 준비도 함께합니다.
@@ -61,7 +61,7 @@ export default function ProgramsPage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Tracks</p>
-              <h2 className="h2">네 갈래의 수업.</h2>
+              <h2 className="h2">네 갈래의 수업</h2>
             </div>
           </div>
 
@@ -106,7 +106,7 @@ export default function ProgramsPage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Mini programs</p>
-              <h2 className="h2">2시간에 끝나는 8종.</h2>
+              <h2 className="h2">두 시간에 끝나는 수업</h2>
             </div>
             <div className="section__head-side">
               <Link href="/contact?purpose=school" className="link">
@@ -141,7 +141,7 @@ export default function ProgramsPage() {
           <div className="info-grid">
             <div className="info-block">
               <p className="eyebrow">Administration</p>
-              <h2 className="h2 mt-16">담당자분이 준비할 것은 날짜와 인원뿐입니다.</h2>
+              <h2 className="h2 mt-16">담당자가 준비할 것은 날짜와 인원뿐입니다</h2>
               <div className="mt-24">
                 <Link href="/contact?purpose=school" className="btn">
                   출강·견적 문의
@@ -163,21 +163,7 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      <section className="closing">
-        <div className="closing__panel">
-          <h2 className="closing__title">
-            {closing.title[0]}
-            <br />
-            {closing.title[1]}
-          </h2>
-          <p className="closing__note">{closing.note}</p>
-          <div className="closing__action">
-            <Link href={closing.cta.href} className="btn">
-              {closing.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingBand />
     </>
   );
 }

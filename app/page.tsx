@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import ClosingBand from '@/components/ClosingBand';
 import {
+  adminTrust,
   cases,
-  closing,
   courses,
   hero,
   heroBanner,
@@ -29,10 +30,12 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 히어로 — 큰 사진 */}
-      <section className="hero">
-        <div className="wrap hero__inner">
-          <h1 className="hero__title">
+      {/* 풀블리드 히어로 — 화면 폭을 채우는 사진 위에 좌측 제목 */}
+      <section className="hero-full">
+        <img className="hero-full__img" src={asset(heroImage)} alt="스튜디오 테이블에서 신디사이저 보드를 조립하는 손" />
+        <div className="hero-full__scrim" aria-hidden />
+        <div className="wrap hero-full__inner">
+          <h1 className="hero-full__title">
             <span>
               MAKE <i className="x">×</i> LEARN
             </span>
@@ -40,68 +43,59 @@ export default function HomePage() {
               PLAY <i className="x">×</i> ?
             </span>
           </h1>
-
-          <div className="hero__aside">
-            <p className="hero__lede">{hero.lede}</p>
-            <div className="hero__actions">
-              <Link href={hero.primary.href} className="btn">
-                {hero.primary.label}
-              </Link>
-              <Link href={hero.secondary.href} className="btn btn--line">
-                {hero.secondary.label} <span aria-hidden>→</span>
-              </Link>
-            </div>
+          <p className="hero-full__lede">{hero.lede}</p>
+          <div className="hero-full__actions">
+            <Link href={hero.primary.href} className="btn btn--white">
+              {hero.primary.label}
+            </Link>
+            <Link href={hero.secondary.href} className="btn btn--outline-white">
+              {hero.secondary.label} <span aria-hidden>→</span>
+            </Link>
           </div>
-        </div>
-
-        <figure className="hero__photo">
-          <img src={asset(heroImage)} alt="수업에 쓰는 전자 부품과 보드" />
-        </figure>
-
-        <div className="wrap hero__trust-wrap">
-          <p className="hero__trust">
-            {proofLine.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-          </p>
         </div>
       </section>
 
-      {/* 1. 코스 3장 카드 */}
+      {/* 히어로 아래 얇은 신뢰 한 줄 */}
+      <div className="wrap">
+        <p className="trustbar">
+          {proofLine.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </p>
+      </div>
+
+      {/* 1. 코스 3장 — 간격 없이 붙인 카드 */}
       <section className="section">
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Course</p>
-              <h2 className="h2">직접 만든 교구로 여는 세 갈래 코스.</h2>
+              <h2 className="h2">직접 만든 교구로 진행하는 세 가지 코스</h2>
             </div>
             <div className="section__head-side">
-              <p className="section__note">소리 · 로봇 · 메이커. 대상과 시간에 맞춰 고릅니다.</p>
+              <p className="section__note">소리, 로봇, 메이커. 대상과 시간에 맞춰 고릅니다.</p>
               <Link href="/course" className="link">
                 코스 전체 <span className="arw" aria-hidden>→</span>
               </Link>
             </div>
           </div>
 
-          <div className="course-grid">
+          <div className="course-flush">
             {courses.map((c) => (
-              <Link className="course-card" href={`/course#${c.id}`} key={c.id}>
-                <div className="course-card__media">
+              <Link className="course-flush__card" href={`/course#${c.id}`} key={c.id}>
+                <div className="course-flush__media">
                   <img src={asset(c.image)} alt={`${c.title} 교구`} loading="lazy" />
                 </div>
-                <div className="course-card__body">
-                  <p className="course-card__kicker">
-                    <em>{c.no}</em>
-                    {c.kicker}
-                  </p>
-                  <h3 className="course-card__title">{c.title}</h3>
-                  <p className="course-card__desc">{c.short}</p>
-                  <div className="course-card__foot">
-                    <span>
+                <div className="course-flush__body">
+                  <p className="course-flush__cat">TechTreeSpace Course</p>
+                  <h3 className="course-flush__title">{c.title}</h3>
+                  <p className="course-flush__desc">{c.short}</p>
+                  <div className="course-flush__foot">
+                    <span className="course-flush__meta">
                       {c.audience} · {c.sessions}
                     </span>
-                    <span className="course-card__more">
-                      코스 보기 <span aria-hidden>→</span>
+                    <span className="course-flush__more">
+                      자세히 보기 <span className="arw" aria-hidden>→</span>
                     </span>
                   </div>
                 </div>
@@ -117,9 +111,10 @@ export default function HomePage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Programs</p>
-              <h2 className="h2">대상과 차시로 고르는 표.</h2>
+              <h2 className="h2">대상과 차시로 고르는 수업</h2>
             </div>
             <div className="section__head-side">
+              <p className="section__note">단발 수업부터 학기 과정까지, 같은 교구로 이어 갑니다.</p>
               <Link href="/programs" className="link">
                 프로그램 전체 <span className="arw" aria-hidden>→</span>
               </Link>
@@ -147,19 +142,27 @@ export default function HomePage() {
           <p className="matrix__foot">
             S2B 학교장터 · 전자세금계산서 · 견적서·강의계획서 — 행정 준비는 저희가 합니다.
           </p>
+
+          <ul className="admin-strip">
+            {adminTrust.map((t) => (
+              <li key={t.label}>
+                <strong>{t.label}</strong>
+                <span>{t.body}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* 3. 이달의 출강 일정 + 최근 실적 */}
+      {/* 3. 이달의 출강 일정 + 누적 실적 */}
       <section className="section">
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Schedule</p>
               <h2 className="h2">
-                이달의 출강 일정 <span className="muted" style={{ fontSize: '0.55em', fontWeight: 400, letterSpacing: 0 }}>
-                  {monthlySchedule.month}
-                </span>
+                이달의 출강 일정과 누적 실적{' '}
+                <span className="h2__sub">{monthlySchedule.month}</span>
               </h2>
             </div>
             <div className="section__head-side">
@@ -214,22 +217,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. 회색 밴드 클로징 CTA */}
-      <section className="closing">
-        <div className="closing__panel">
-          <h2 className="closing__title">
-            {closing.title[0]}
-            <br />
-            {closing.title[1]}
-          </h2>
-          <p className="closing__note">{closing.note}</p>
-          <div className="closing__action">
-            <Link href={closing.cta.href} className="btn">
-              {closing.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* 4. 회색 클로징 CTA 밴드 — 양쪽 교구 컷 */}
+      <ClosingBand />
     </>
   );
 }

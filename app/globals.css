@@ -443,100 +443,6 @@ img {
   border-color: var(--orange);
 }
 
-/* ---------- 히어로 ---------- */
-
-.hero {
-  padding-top: clamp(44px, 6vw, 80px);
-}
-
-.hero__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 380px);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: end;
-}
-
-.hero__title {
-  font-size: clamp(40px, 6.3vw, 88px);
-  font-weight: var(--w-head);
-  line-height: 1.04;
-  letter-spacing: -0.055em;
-  color: var(--ink);
-}
-
-.hero__title span {
-  display: block;
-  white-space: nowrap;
-}
-
-.hero__title .x {
-  color: var(--orange);
-  font-weight: 300;
-  padding: 0 0.05em;
-}
-
-.hero__lede {
-  font-size: clamp(15.5px, 1.15vw, 17px);
-  line-height: 1.75;
-  color: var(--body);
-  max-width: 24em;
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: clamp(18px, 2vw, 26px);
-}
-
-.hero__photo {
-  margin-top: clamp(32px, 4vw, 56px);
-  width: 100%;
-  height: clamp(280px, 46vh, 520px);
-  background: var(--band);
-  overflow: hidden;
-}
-
-.hero__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 46%;
-}
-
-.hero__trust {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0;
-  padding: 14px 0 0;
-  margin-bottom: clamp(8px, 1vw, 16px);
-  border-top: 1px solid var(--line);
-  margin-top: 0;
-  font-size: 12.5px;
-  letter-spacing: 0.005em;
-  color: var(--muted);
-}
-
-.hero__trust span {
-  display: inline-flex;
-  align-items: center;
-}
-
-.hero__trust span + span::before {
-  content: '';
-  width: 3px;
-  height: 3px;
-  background: var(--line-2);
-  margin: 0 12px;
-  border-radius: 50%;
-}
-
-.hero__trust-wrap {
-  padding-top: 14px;
-}
-
 /* ---------- 섹션 머리 ---------- */
 
 .section__head {
@@ -572,110 +478,6 @@ img {
   max-width: 26em;
 }
 
-/* ---------- 코스 3장 카드 ---------- */
-
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2.2vw, 28px);
-}
-
-.course-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  background: var(--white);
-  transition: border-color 0.2s ease;
-}
-
-.course-card:hover {
-  border-color: var(--ink-2);
-}
-
-.course-card__media {
-  aspect-ratio: 4 / 3;
-  background: var(--band);
-  overflow: hidden;
-}
-
-.course-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.course-card:hover .course-card__media img {
-  transform: scale(1.02);
-}
-
-.course-card__body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 22px 24px 20px;
-}
-
-.course-card__kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.course-card__kicker em {
-  font-style: normal;
-  color: var(--orange);
-  letter-spacing: 0;
-}
-
-.course-card__title {
-  margin-top: 8px;
-  font-size: clamp(19px, 1.55vw, 22px);
-  font-weight: var(--w-head);
-  letter-spacing: -0.04em;
-  line-height: 1.3;
-}
-
-.course-card__desc {
-  margin-top: 8px;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--body);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.course-card__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.course-card__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13.5px;
-  color: var(--ink);
-}
-
-.course-card:hover .course-card__more {
-  color: var(--orange);
-}
-
 /* ---------- 표 ---------- */
 
 .matrix {
@@ -705,8 +507,13 @@ img {
   white-space: nowrap;
 }
 
+.matrix th:nth-child(2),
+.matrix td:nth-child(2) {
+  width: 44%;
+}
+
 .matrix td:first-child {
-  width: 15%;
+  width: 14%;
   font-size: 16px;
   font-weight: 500;
   color: var(--ink);
@@ -880,40 +687,6 @@ img {
   color: var(--muted);
   text-align: right;
   white-space: nowrap;
-}
-
-/* ---------- 클로징 밴드 ---------- */
-
-.closing {
-  padding: clamp(16px, 2.4vw, 32px) var(--pad) clamp(60px, 7vw, 96px);
-}
-
-.closing__panel {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  background: var(--band);
-  padding: clamp(52px, 8vw, 104px) clamp(24px, 5vw, 72px);
-  text-align: center;
-}
-
-.closing__title {
-  font-size: clamp(26px, 3.4vw, 46px);
-  font-weight: var(--w-head);
-  letter-spacing: -0.045em;
-  line-height: 1.26;
-  color: var(--ink);
-}
-
-.closing__note {
-  margin-top: 16px;
-  font-size: 15px;
-  color: var(--body);
-}
-
-.closing__action {
-  margin-top: clamp(24px, 3vw, 34px);
-  display: flex;
-  justify-content: center;
 }
 
 /* ---------- 페이지 머리 ---------- */
@@ -1716,37 +1489,6 @@ img {
   .menu-btn {
     display: flex;
   }
-  .hero__inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    align-items: start;
-  }
-  .hero__title {
-    font-size: clamp(36px, 8.6vw, 58px);
-  }
-  .hero__photo {
-    height: clamp(220px, 34vh, 320px);
-    margin-top: 28px;
-  }
-  .course-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-  .course-card {
-    display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
-  }
-  .course-card__media {
-    aspect-ratio: auto;
-    height: 100%;
-    min-height: 168px;
-  }
-  .course-card__body {
-    padding: 18px 20px;
-  }
-  .course-card__desc {
-    -webkit-line-clamp: 3;
-  }
   .section__head {
     flex-direction: column;
     align-items: flex-start;
@@ -1858,53 +1600,6 @@ img {
   .notice__link {
     font-size: 11.5px;
   }
-  .hero {
-    padding-top: 32px;
-  }
-  .hero__title {
-    font-size: clamp(30px, 9.4vw, 42px);
-    letter-spacing: -0.045em;
-  }
-  .hero__lede {
-    font-size: 15px;
-    margin-top: 0;
-  }
-  .hero__actions {
-    margin-top: 22px;
-    gap: 8px;
-  }
-  .hero__actions .btn {
-    flex: 1 1 auto;
-    padding: 13px 14px;
-    font-size: 14px;
-  }
-  .hero__photo {
-    height: 210px;
-  }
-  .hero__trust {
-    font-size: 11.5px;
-    gap: 4px 0;
-  }
-  .hero__trust span + span::before {
-    margin: 0 8px;
-  }
-  .course-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .course-card__media {
-    aspect-ratio: 4 / 2.6;
-    min-height: 0;
-  }
-  .course-card__desc {
-    -webkit-line-clamp: 2;
-  }
-  .closing {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .closing__panel {
-    padding: 44px 20px 48px;
-  }
   .matrix thead {
     display: none;
   }
@@ -1977,7 +1672,463 @@ img {
     flex-wrap: wrap;
     gap: 4px 12px;
   }
-  .hero__title {
-    font-size: 28px;
+}
+
+/* ============================================================
+   4차 — 레고에듀케이션 실제 화면 비율·밀도
+   풀블리드 히어로 · 테두리로 붙인 3단 코스 카드 · 양쪽 교구 클로징 밴드
+   ============================================================ */
+
+/* ---------- 풀블리드 히어로 ---------- */
+
+.hero-full {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(470px, 76vh, 720px);
+  background: #10161a;
+  overflow: hidden;
+}
+
+.hero-full__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 52%;
+}
+
+.hero-full__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 18, 22, 0.78) 0%,
+    rgba(13, 18, 22, 0.5) 38%,
+    rgba(13, 18, 22, 0.18) 66%,
+    rgba(13, 18, 22, 0.04) 100%
+  );
+}
+
+.hero-full__inner {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(56px, 7vw, 96px);
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+
+.hero-full__title {
+  color: #fff;
+  font-size: clamp(40px, 5.2vw, 70px);
+  font-weight: var(--w-head);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  text-shadow: 0 1px 28px rgba(0, 0, 0, 0.16);
+}
+
+.hero-full__title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-full__title .x {
+  color: var(--orange);
+  font-weight: 300;
+  padding: 0 0.06em;
+}
+
+.hero-full__lede {
+  margin-top: clamp(16px, 1.8vw, 24px);
+  max-width: 26em;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(15.5px, 1.15vw, 17.5px);
+  line-height: 1.72;
+}
+
+.hero-full__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(24px, 2.6vw, 34px);
+}
+
+.btn--white {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+
+.btn--white:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--orange);
+}
+
+.btn--outline-white {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.62);
+  color: #fff;
+}
+
+.btn--outline-white:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
+}
+
+/* 히어로 아래 신뢰 한 줄 */
+.trustbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 15px 0;
+  font-size: 12.5px;
+  letter-spacing: 0.005em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.trustbar span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.trustbar span + span::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+/* ---------- 코스 3장 — 간격 없이 붙인 카드 ---------- */
+
+.course-flush {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+
+.course-flush__card {
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+}
+
+.course-flush__card + .course-flush__card {
+  border-left: 1px solid var(--line);
+}
+
+.course-flush__media {
+  aspect-ratio: 4 / 3;
+  background: var(--band);
+  overflow: hidden;
+}
+
+.course-flush__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.course-flush__card:hover .course-flush__media img {
+  transform: scale(1.035);
+}
+
+.course-flush__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(20px, 2.2vw, 28px) clamp(20px, 2.4vw, 30px) clamp(20px, 2.1vw, 26px);
+}
+
+.course-flush__cat {
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.course-flush__title {
+  margin-top: 10px;
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: var(--w-head);
+  letter-spacing: -0.04em;
+  line-height: 1.26;
+}
+
+.course-flush__desc {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--body);
+}
+
+.course-flush__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: clamp(20px, 2.2vw, 30px);
+}
+
+.course-flush__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.course-flush__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.course-flush__more .arw {
+  transition: transform 0.2s ease;
+}
+
+.course-flush__card:hover .course-flush__more {
+  color: var(--orange);
+}
+
+.course-flush__card:hover .course-flush__more .arw {
+  transform: translateX(3px);
+}
+
+/* ---------- 행정 4칸 (표 아래 얇은 줄) ---------- */
+
+.admin-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px clamp(18px, 3vw, 40px);
+  margin-top: clamp(30px, 3.4vw, 48px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line-2);
+}
+
+.admin-strip strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.admin-strip span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 섹션 제목 옆 월 표기 */
+.h2__sub {
+  margin-left: 8px;
+  font-size: 0.52em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- 클로징 CTA 밴드 ---------- */
+
+.closing {
+  padding: clamp(56px, 7vw, 104px) var(--pad);
+}
+
+.closing-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr) minmax(0, 24%);
+  align-items: center;
+  max-width: var(--maxw);
+  min-height: clamp(300px, 26vw, 380px);
+  margin: 0 auto;
+  background: var(--band);
+  overflow: hidden;
+}
+
+.closing-band__obj {
+  position: relative;
+  align-self: stretch;
+}
+
+.closing-band__obj img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--band);
+}
+
+.closing-band__obj--l img {
+  object-position: left bottom;
+}
+
+.closing-band__obj--r img {
+  object-position: right bottom;
+}
+
+.closing-band__body {
+  padding: clamp(44px, 5.4vw, 76px) clamp(16px, 3vw, 52px);
+  text-align: center;
+}
+
+.closing-band__title {
+  font-size: clamp(24px, 3vw, 42px);
+  font-weight: var(--w-head);
+  letter-spacing: -0.045em;
+  line-height: 1.26;
+  color: var(--ink);
+}
+
+.closing-band__title span {
+  display: block;
+}
+
+.closing-band__note {
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--body);
+}
+
+.closing-band__body .btn {
+  margin-top: clamp(20px, 2.4vw, 30px);
+}
+
+/* ---------- 4차 반응형 ---------- */
+
+@media (max-width: 1080px) {
+  .course-flush__body {
+    padding: 20px 20px 22px;
+  }
+  .course-flush__title {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-full {
+    align-items: flex-end;
+    min-height: 560px;
+  }
+  .hero-full__img {
+    object-position: 62% 46%;
+  }
+  .hero-full__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(13, 18, 22, 0.34) 0%,
+      rgba(13, 18, 22, 0.58) 38%,
+      rgba(13, 18, 22, 0.9) 100%
+    );
+  }
+  .hero-full__inner {
+    padding-top: 140px;
+    padding-bottom: 40px;
+  }
+  .hero-full__title {
+    font-size: clamp(34px, 8.6vw, 52px);
+  }
+  .course-flush {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-flush__card {
+    flex-direction: row;
+  }
+  .course-flush__card + .course-flush__card {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .course-flush__media {
+    flex: 0 0 40%;
+    aspect-ratio: auto;
+    min-height: 186px;
+  }
+  .course-flush__body {
+    flex: 1;
+    padding: 18px 20px;
+  }
+  .course-flush__foot {
+    padding-top: 16px;
+  }
+  .admin-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .closing-band {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .closing-band__obj {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-full {
+    min-height: 0;
+  }
+  .hero-full__inner {
+    padding-top: 176px;
+    padding-bottom: 34px;
+  }
+  .hero-full__title {
+    font-size: clamp(30px, 9.6vw, 40px);
+    letter-spacing: -0.05em;
+  }
+  .hero-full__lede {
+    margin-top: 14px;
+    max-width: 21em;
+    font-size: 14.5px;
+  }
+  .hero-full__actions {
+    margin-top: 20px;
+    gap: 8px;
+  }
+  .hero-full__actions .btn {
+    flex: 1 1 auto;
+    padding: 13px 14px;
+    font-size: 14px;
+  }
+  .trustbar {
+    font-size: 11.5px;
+    gap: 3px 0;
+  }
+  .trustbar span + span::before {
+    margin: 0 8px;
+  }
+  .course-flush__card {
+    flex-direction: column;
+  }
+  .course-flush__media {
+    flex: none;
+    aspect-ratio: 4 / 2.8;
+    min-height: 0;
+  }
+  .admin-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .closing {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .closing-band__body {
+    padding: 36px 22px 40px;
+  }
+  .closing-band__title {
+    font-size: 24px;
+  }
+  .h2__sub {
+    display: inline-block;
+    margin-left: 6px;
   }
 }

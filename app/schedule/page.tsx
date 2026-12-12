@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import ClosingBand from '@/components/ClosingBand';
 import CaseExplorer from '@/components/CaseExplorer';
-import { cases, closing, designThinking, monthlySchedule } from '@/data/site-content';
+import { cases, designThinking, monthlySchedule } from '@/data/site-content';
 
 export const metadata = { title: 'Schedule — 이달의 출강 · 누적 실적' };
 
@@ -13,10 +14,10 @@ export default function SchedulePage() {
           <h1 className="page-head__title">
             이달의 출강과
             <br />
-            쌓여온 기록.
+            누적 실적
           </h1>
           <p className="page-head__lede">
-            지금 달에 잡힌 수업과, 2017년부터 이어온 실적을 한 흐름으로 봅니다.
+            이번 달에 잡힌 수업과 2017년부터 쌓아 온 실적을 함께 봅니다.
           </p>
         </div>
       </div>
@@ -70,7 +71,7 @@ export default function SchedulePage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">History</p>
-              <h2 className="h2 mt-8">누적 실적.</h2>
+              <h2 className="h2 mt-8">누적 실적</h2>
             </div>
             <div className="section__head-side">
               <span className="section__note">
@@ -89,7 +90,7 @@ export default function SchedulePage() {
           <div className="section__head">
             <div className="section__head-main">
               <p className="eyebrow">Method</p>
-              <h2 className="h2 mt-8">수업은 디자인씽킹 5단계로.</h2>
+              <h2 className="h2 mt-8">수업은 디자인씽킹 다섯 단계로</h2>
             </div>
           </div>
 
@@ -105,21 +106,7 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      <section className="closing">
-        <div className="closing__panel">
-          <h2 className="closing__title">
-            {closing.title[0]}
-            <br />
-            {closing.title[1]}
-          </h2>
-          <p className="closing__note">{closing.note}</p>
-          <div className="closing__action">
-            <Link href={closing.cta.href} className="btn">
-              {closing.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingBand />
     </>
   );
 }

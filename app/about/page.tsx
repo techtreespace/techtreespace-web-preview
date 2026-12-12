@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ClosingBand from '@/components/ClosingBand';
 import { about, closing, partners, site, stages } from '@/data/site-content';
 
 export const metadata = { title: 'About — 회사·세계관' };
@@ -12,7 +13,7 @@ export default function AboutPage() {
           <h1 className="page-head__title">
             기술을 쌓아 꽃을 피우고,
             <br />
-            열매를 맺습니다.
+            열매를 맺습니다
           </h1>
           <p className="page-head__lede">{about.lede}</p>
         </div>
@@ -105,21 +106,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="closing">
-        <div className="closing__panel">
-          <h2 className="closing__title">
-            {closing.title[0]}
-            <br />
-            {closing.title[1]}
-          </h2>
-          <p className="closing__note">{closing.note}</p>
-          <div className="closing__action">
-            <Link href={closing.cta.href} className="btn">
-              {closing.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingBand />
     </>
   );
 }

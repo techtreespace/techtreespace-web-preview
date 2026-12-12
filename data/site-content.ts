@@ -117,15 +117,21 @@ export const nav = [
 export const inquiryHref = '/contact?purpose=school';
 export const inquiryLabel = '출강·워크숍 문의';
 
-/** 홈 히어로 — 큰 사진 한 장 */
-export const heroImage = '/images/hero-parts.jpg';
+/** 홈 히어로 — 화면 폭을 채우는 사진 한 장 (좌측에 제목을 얹는다) */
+export const heroImage = '/images/hero-lego-style.jpg';
 
 export const hero = {
   titleLine1: 'MAKE × LEARN',
   titleLine2: 'PLAY × ?',
-  lede: '학교·기관의 수업을 설계하고, 그 수업에 쓰는 교구를 직접 만듭니다.',
+  lede: '학교와 기관의 수업을 설계하고, 수업에 쓰는 교구까지 직접 만듭니다.',
   primary: { label: '출강·기관 문의', href: inquiryHref },
   secondary: { label: '코스 보기', href: '/course' },
+} as const;
+
+/** 클로징 밴드 양쪽에 놓는 교구 컷 */
+export const closingObjects = {
+  left: '/images/cta-left.png',
+  right: '/images/cta-right.png',
 } as const;
 
 /** 히어로 아래 얇은 신뢰 한 줄 */
@@ -170,7 +176,7 @@ export const courses: Course[] = [
     status: '판매 중',
     audience: '중·고·성인',
     sessions: '2–4차시',
-    image: '/images/oscimo-pocket-front.jpg',
+    image: '/images/course-oscimo.jpg',
     short: '부품을 꽂아 악기를 만들고, 6개 노브로 비트를 만듭니다.',
     body: 'tone8을 조립해 16스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
     facts: [
@@ -196,7 +202,7 @@ export const courses: Course[] = [
     status: '출시 예정',
     audience: '중·고',
     sessions: '2–8차시',
-    image: '/images/xrover-shield.jpg',
+    image: '/images/course-xrover.jpg',
     short: '궤도형 로봇을 조립하고, 주행과 센서 제어까지.',
     body: '모터와 보드를 직접 얹고 코드로 움직입니다. 조립에서 끝나지 않고 주행 시험까지 갑니다.',
     facts: [
@@ -221,7 +227,7 @@ export const courses: Course[] = [
     status: '판매 중',
     audience: '초·중·고',
     sessions: '2시간 단발',
-    image: '/images/kit-spaceship.jpg',
+    image: '/images/course-kitiz.jpg',
     short: '2시간에 완성하는 입문 키트. 오토마타·전자놀이·아크릴 램프.',
     body: '장비 소개와 안전교육, 조립, 결과 공유까지 2시간. 학급 단위로 같은 날 끝납니다.',
     facts: [
