@@ -1,18 +1,24 @@
 import Link from 'next/link';
 import {
-  brands,
+  cases,
+  closing,
+  courses,
+  hero,
   heroBanner,
   heroImage,
+  monthlySchedule,
   proofLine,
-  stages,
-  tracks,
+  recommendTable,
+  recentCaseCount,
 } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export default function HomePage() {
+  const recent = cases.slice(0, recentCaseCount);
+
   return (
     <>
-      {/* 얇은 배너 */}
+      {/* 얇은 공지 배너 */}
       <div className="notice">
         <div className="notice__inner">
           <span className="notice__tag">{heroBanner.tag}</span>
@@ -23,142 +29,204 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 히어로 */}
+      {/* 히어로 — 큰 사진 */}
       <section className="hero">
-        <div className="wrap">
-          <div className="hero__grid">
-            <div className="hero__copy">
-              <h1 className="hero__motto">
-                <span className="hero__pair">
-                  MAKE <i className="x">×</i>
-                </span>{' '}
-                <span className="hero__pair">
-                  LEARN <i className="x">×</i>
-                </span>{' '}
-                <span className="hero__pair">
-                  PLAY <i className="x">×</i> <span className="q">?</span>
-                </span>
-              </h1>
-              <p className="hero__lede">
-                기술을 쌓아 배움을 피우고, 결과로 남깁니다.
-                <br />
-                학교와 기관의 수업을 설계하고, 그 수업에 쓰는 교구를 직접 만듭니다.
-              </p>
-              <div className="hero__actions">
-                <Link href="/contact?purpose=school" className="btn">
-                  출강·기관 문의
-                </Link>
-                <Link href="/programs" className="link">
-                  과정 보기 <span className="arw" aria-hidden>→</span>
-                </Link>
-              </div>
-            </div>
+        <div className="wrap hero__inner">
+          <h1 className="hero__title">
+            <span>
+              MAKE <i className="x">×</i> LEARN
+            </span>
+            <span>
+              PLAY <i className="x">×</i> ?
+            </span>
+          </h1>
 
-            <div className="hero__media">
-              <img src={asset(heroImage)} alt="테크트리스페이스 수업에 쓰는 전자 부품" />
+          <div className="hero__aside">
+            <p className="hero__lede">{hero.lede}</p>
+            <div className="hero__actions">
+              <Link href={hero.primary.href} className="btn">
+                {hero.primary.label}
+              </Link>
+              <Link href={hero.secondary.href} className="btn btn--line">
+                {hero.secondary.label} <span aria-hidden>→</span>
+              </Link>
             </div>
           </div>
-
-          <p className="hero__proof">{proofLine}</p>
         </div>
-      </section>
 
-      {/* 세계관 */}
-      <section className="section section--tight band">
-        <div className="wrap">
-          <div className="stages">
-            {stages.map((s) => (
-              <article className="stage" key={s.en}>
-                <div className="stage__en">{s.en}</div>
-                <h2 className="stage__title">{s.ko}</h2>
-                <p className="stage__body">{s.body}</p>
-              </article>
+        <figure className="hero__photo">
+          <img src={asset(heroImage)} alt="수업에 쓰는 전자 부품과 보드" />
+        </figure>
+
+        <div className="wrap hero__trust-wrap">
+          <p className="hero__trust">
+            {proofLine.map((item) => (
+              <span key={item}>{item}</span>
             ))}
-          </div>
+          </p>
         </div>
       </section>
 
-      {/* 브랜드 */}
+      {/* 1. 코스 3장 카드 */}
       <section className="section">
         <div className="wrap">
           <div className="section__head">
-            <div>
-              <p className="eyebrow">Brands</p>
-              <h2 className="h2 mt-8">직접 만드는 세 가지.</h2>
+            <div className="section__head-main">
+              <p className="eyebrow">Course</p>
+              <h2 className="h2">직접 만든 교구로 여는 세 갈래 코스.</h2>
             </div>
-            <Link href="/brands" className="link">
-              브랜드 자세히 <span className="arw" aria-hidden>→</span>
-            </Link>
+            <div className="section__head-side">
+              <p className="section__note">소리 · 로봇 · 메이커. 대상과 시간에 맞춰 고릅니다.</p>
+              <Link href="/course" className="link">
+                코스 전체 <span className="arw" aria-hidden>→</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="brand-grid">
-            {brands.map((b) => (
-              <Link className="brand-card" href={`/brands#${b.id}`} key={b.id}>
-                <div className="brand-card__media">
-                  {b.image ? <img src={asset(b.image)} alt={`${b.name} 제품`} loading="lazy" /> : null}
+          <div className="course-grid">
+            {courses.map((c) => (
+              <Link className="course-card" href={`/course#${c.id}`} key={c.id}>
+                <div className="course-card__media">
+                  <img src={asset(c.image)} alt={`${c.title} 교구`} loading="lazy" />
                 </div>
-                <div className="brand-card__name">
-                  {b.wordmark}
-                  <span className="brand-card__status">{b.status}</span>
+                <div className="course-card__body">
+                  <p className="course-card__kicker">
+                    <em>{c.no}</em>
+                    {c.kicker}
+                  </p>
+                  <h3 className="course-card__title">{c.title}</h3>
+                  <p className="course-card__desc">{c.short}</p>
+                  <div className="course-card__foot">
+                    <span>
+                      {c.audience} · {c.sessions}
+                    </span>
+                    <span className="course-card__more">
+                      코스 보기 <span aria-hidden>→</span>
+                    </span>
+                  </div>
                 </div>
-                <p className="brand-card__body">{b.summary}</p>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 트랙 */}
+      {/* 2. 기관·대상별 표 */}
       <section className="section band">
         <div className="wrap">
           <div className="section__head">
-            <div>
+            <div className="section__head-main">
               <p className="eyebrow">Programs</p>
-              <h2 className="h2 mt-8">네 갈래의 수업.</h2>
+              <h2 className="h2">대상과 차시로 고르는 표.</h2>
             </div>
-            <Link href="/programs" className="link">
-              프로그램 전체 <span className="arw" aria-hidden>→</span>
-            </Link>
+            <div className="section__head-side">
+              <Link href="/programs" className="link">
+                프로그램 전체 <span className="arw" aria-hidden>→</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="track-list">
-            {tracks.map((t) => (
-              <Link className="track-row" href="/programs" key={t.id}>
-                <div>
-                  <div className="track-row__name">{t.title}</div>
-                  <span className="track-row__en">{t.english}</span>
-                </div>
-                <p className="track-row__body">{t.summary}</p>
-                <div className="track-row__meta">
-                  <strong>{t.audience}</strong>
-                  {t.sessions}
-                </div>
-              </Link>
-            ))}
-          </div>
+          <table className="matrix">
+            <thead>
+              <tr>
+                <th>대상</th>
+                <th>2차시 · 단발</th>
+                <th>4–8차시 · 장기</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recommendTable.map((r) => (
+                <tr key={r.audience}>
+                  <td>{r.audience}</td>
+                  <td>{r.single}</td>
+                  <td>{r.long}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="matrix__foot">
+            S2B 학교장터 · 전자세금계산서 · 견적서·강의계획서 — 행정 준비는 저희가 합니다.
+          </p>
         </div>
       </section>
 
-      {/* B2B 문의 */}
-      <section className="cta-band">
+      {/* 3. 이달의 출강 일정 + 최근 실적 */}
+      <section className="section">
         <div className="wrap">
-          <div className="cta-band__inner">
-            <div className="cta-band__text">
+          <div className="section__head">
+            <div className="section__head-main">
+              <p className="eyebrow">Schedule</p>
               <h2 className="h2">
-                학급 하나부터 시작합니다.
-                <br />
-                견적서까지 하루면 됩니다.
+                이달의 출강 일정 <span className="muted" style={{ fontSize: '0.55em', fontWeight: 400, letterSpacing: 0 }}>
+                  {monthlySchedule.month}
+                </span>
               </h2>
-              <p className="cta-band__proof">
-                가톨릭대 디지털새싹 · 중구진로직업체험지원센터 · 서대문장애인종합복지관 · KAIoT협회
-              </p>
             </div>
-            <div className="cta-band__action">
-              <Link href="/contact?purpose=school" className="btn">
-                문의하기
+            <div className="section__head-side">
+              <Link href="/schedule" className="link">
+                전체 일정·기록 <span className="arw" aria-hidden>→</span>
               </Link>
-              <span className="muted">기관명 · 대상 · 인원 · 희망 일정</span>
             </div>
+          </div>
+
+          <ol className="sched-list">
+            {monthlySchedule.entries.map((e) => (
+              <li className="sched-list__row" key={`${e.date}-${e.place}`}>
+                <span className="sched-list__date">
+                  {e.date} <em>({e.weekday})</em>
+                </span>
+                <span className="sched-list__place">
+                  {e.place}
+                  {e.tag ? <span className="sched-tag">{e.tag}</span> : null}
+                </span>
+                <span className="sched-list__program">{e.program}</span>
+                <span className="sched-list__org">{e.org ?? ''}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="sched-list__foot">
+            <p className="sched-list__note">{monthlySchedule.note}</p>
+            <Link href={monthlySchedule.cta.href} className="btn btn--line">
+              {monthlySchedule.cta.label}
+            </Link>
+          </div>
+
+          <div className="sub-head">
+            <h3>
+              최근 실적 <span>History</span>
+            </h3>
+            <Link href="/schedule#history" className="link">
+              전체 기록 <span className="arw" aria-hidden>→</span>
+            </Link>
+          </div>
+
+          <ul className="case-strip">
+            {recent.map((c) => (
+              <li className="case-strip__row" key={`${c.year}-${c.client}-${c.program}`}>
+                <span className="case-strip__year">{c.year}</span>
+                <span className="case-strip__client">{c.client}</span>
+                <span className="case-strip__program">{c.program}</span>
+                <span className="case-strip__note">{c.note ?? ''}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. 회색 밴드 클로징 CTA */}
+      <section className="closing">
+        <div className="closing__panel">
+          <h2 className="closing__title">
+            {closing.title[0]}
+            <br />
+            {closing.title[1]}
+          </h2>
+          <p className="closing__note">{closing.note}</p>
+          <div className="closing__action">
+            <Link href={closing.cta.href} className="btn">
+              {closing.cta.label}
+            </Link>
           </div>
         </div>
       </section>

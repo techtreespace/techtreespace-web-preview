@@ -1,4 +1,4 @@
-"""2차 시안 검증 — 로컬 out/ 또는 라이브 URL을 열어 데스크톱·모바일 캡처와 기본 점검.
+"""3차 시안 검증 — 로컬 out/ 또는 라이브 URL을 열어 캡처와 기본 점검.
 
 사용:
   LD_LIBRARY_PATH=/workspace/.cache/chromium-libs/x86_64-linux-gnu python3 scripts/verify.py
@@ -18,9 +18,9 @@ OUT = os.path.join(HERE, "screenshots")
 os.makedirs(OUT, exist_ok=True)
 
 BASE = os.environ.get("BASE_URL")
-PREFIX = "live_v2_" if BASE else "local_v2_"
+PREFIX = "live_v3_" if BASE else "local_v3_"
 PORT = 8099
-SERVE_ROOT = "/workspace/tmp/tts2/serve"
+SERVE_ROOT = "/workspace/tmp/tts3/serve-verify"
 
 srv = None
 if BASE:
@@ -46,10 +46,10 @@ else:
 
 pages = [
     ("home", "/"),
+    ("course", "/course/"),
     ("programs", "/programs/"),
-    ("brands", "/brands/"),
-    ("labs", "/labs/"),
-    ("cases", "/cases/"),
+    ("schedule", "/schedule/"),
+    ("about", "/about/"),
     ("contact", "/contact/?purpose=school"),
     ("admin", "/admin/"),
 ]
@@ -72,6 +72,8 @@ def metrics(page):
             brokenImages: Array.from(document.querySelectorAll('img'))
                 .filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src),
             h1: (document.querySelector('h1') || {}).innerText || '',
+            navItems: Array.from(document.querySelectorAll('.nav a')).map(a => a.textContent.trim()),
+            cta: (document.querySelector('.header__cta') || {}).textContent || '',
         })"""
     )
 
@@ -92,6 +94,8 @@ try:
             report["desktop"].append({"page": name, **m})
             if m["scrollW"] > m["innerW"] + 1:
                 report["issues"].append(f"{name} desktop horizontal scroll {m['scrollW']}>{m['innerW']}")
+            if m["brokenImages"]:
+                report["issues"].append(f"{name} broken images {m['brokenImages']}")
         page.goto(f"{UB}/", wait_until="networkidle")
         page.screenshot(path=f"{OUT}/{PREFIX}desktop_home_fold_1440.png", full_page=False)
 
@@ -107,6 +111,12 @@ try:
             if status[h] >= 400:
                 report["issues"].append(f"internal link {h} -> {status[h]}")
         report["internal_links"] = status
+
+        # 옛 경로 리다이렉트
+        for old, expect in (("/brands/", "/course/"), ("/labs/", "/course/"), ("/cases/", "/schedule/")):
+            page.goto(f"{UB}{old}", wait_until="networkidle")
+            page.wait_for_timeout(900)
+            report.setdefault("redirects", {})[old] = page.url.endswith(expect)
         ctx.close()
 
         # ---------- 모바일 390 ----------
@@ -132,17 +142,17 @@ try:
         page.screenshot(path=f"{OUT}/{PREFIX}mobile_menu_open_390.png", full_page=False)
         report["mobile_menu_visible"] = page.locator("#mobile-menu").is_visible()
         page.get_by_role("link", name="Programs").first.click()
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(700)
         report["mobile_menu_nav"] = page.url
 
         # 실적 필터
-        page.goto(f"{UB}/cases/", wait_until="networkidle")
+        page.goto(f"{UB}/schedule/", wait_until="networkidle")
         before = page.locator(".case-row").count()
         page.get_by_role("tab", name="학교", exact=True).click()
         page.wait_for_timeout(250)
         after = page.locator(".case-row").count()
         report["filter"] = {"before": before, "after_school": after}
-        page.screenshot(path=f"{OUT}/{PREFIX}mobile_cases_filter_390.png", full_page=False)
+        page.screenshot(path=f"{OUT}/{PREFIX}mobile_schedule_filter_390.png", full_page=False)
 
         # 문의 폼 → mailto
         page.goto(f"{UB}/contact/?purpose=kit", wait_until="networkidle")
@@ -153,8 +163,19 @@ try:
         mailto = page.locator("a[href^='mailto:']").first.get_attribute("href")
         report["mailto_ok"] = bool(mailto) and "purpose" not in (mailto or "")
         report["mailto_head"] = (mailto or "")[:120]
-        ctx.close()
 
+        # 작은 화면(320) 가로 스크롤
+        ctx3 = browser.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True)
+        p3 = ctx3.new_page()
+        for name, path in pages[:5]:
+            p3.goto(f"{UB}{path}", wait_until="networkidle")
+            m = metrics(p3)
+            if m["scrollW"] > m["innerW"] + 1:
+                report["issues"].append(f"{name} 320px horizontal scroll {m['scrollW']}>{m['innerW']}")
+        report["w320_checked"] = [n for n, _ in pages[:5]]
+
+        ctx.close()
+        ctx3.close()
         browser.close()
 finally:
     if srv:

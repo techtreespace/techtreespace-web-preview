@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { nav, site } from '@/data/site-content';
+import { courses, inquiryHref, nav, site } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export default function SiteFooter() {
@@ -29,43 +29,42 @@ export default function SiteFooter() {
                   <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
+              <li>
+                <Link href={inquiryHref}>출강·워크숍 문의</Link>
+              </li>
             </ul>
           </div>
 
           <div>
-            <h4>Brands</h4>
+            <h4>Course</h4>
             <ul>
+              {courses.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/course#${c.id}`}>{c.title}</Link>
+                </li>
+              ))}
               <li>
                 <a href={site.external.oscimo} target="_blank" rel="noreferrer">
-                  oscimo ↗
-                </a>
-              </li>
-              <li>
-                <Link href="/brands#xrover">xrover</Link>
-              </li>
-              <li>
-                <Link href="/brands#kitiz">KITIZ</Link>
-              </li>
-              <li>
-                <a href={site.external.oscimoStudio} target="_blank" rel="noreferrer">
-                  Studio ↗
+                  oscimo.com ↗
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4>Contact</h4>
+            <h4>More</h4>
             <ul>
-              <li>
-                <Link href="/contact?purpose=school">출강·기관 견적</Link>
-              </li>
               <li>
                 <Link href="/contact?purpose=kit">교구·S2B 납품</Link>
               </li>
               <li>
                 <a href={site.external.instagram} target="_blank" rel="noreferrer">
                   Instagram ↗
+                </a>
+              </li>
+              <li>
+                <a href={site.external.oscimoStudio} target="_blank" rel="noreferrer">
+                  oscimo Studio ↗
                 </a>
               </li>
               <li>
@@ -78,9 +77,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="footer__base">
-          <span>
-            © {new Date().getFullYear()} TechTreeSpace. All rights reserved.
-          </span>
+          <span>© {new Date().getFullYear()} TechTreeSpace. All rights reserved.</span>
           <span>
             SINCE {site.since} · SEOUL, KR · UPDATED {site.updatedAt}
           </span>

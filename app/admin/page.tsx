@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import {
-  brands,
   cases,
+  courses,
   dataSchema,
-  labs,
   miniPrograms,
+  monthlySchedule,
   recommendTable,
   site,
   tracks,
@@ -16,34 +16,35 @@ type Review = { where: string; item: string; note: string };
 
 function collectReview(): Review[] {
   const out: Review[] = [];
+  courses.forEach((c) => c.needsReview && out.push({ where: 'courses', item: c.title, note: c.needsReview }));
   tracks.forEach((t) => t.needsReview && out.push({ where: 'tracks', item: t.title, note: t.needsReview }));
-  brands.forEach((b) => b.needsReview && out.push({ where: 'brands', item: b.name, note: b.needsReview }));
   cases.forEach((c) => c.needsReview && out.push({ where: 'cases', item: c.client, note: c.needsReview }));
   return out;
 }
 
-const snippet = `// data/site-content.ts — 실적 한 건 추가
-export const cases: CaseEntry[] = [
-  ...기존 항목,
-  {
-    year: '2027',
-    client: '○○고등학교',
-    program: 'xrover 로봇 주행 프로젝트',
-    kind: 'school',        // school | care | org | show | product
-    note: '2학년 6차시',
-  },
-];
-// 저장 → 배포. /cases 목록과 필터 카운트에 자동 반영.`;
+const snippet = `// data/site-content.ts — 이달의 출강 일정 한 건 추가
+export const monthlySchedule = {
+  ...
+  entries: [
+    ...기존 항목,
+    {
+      date: '12.23', weekday: '수',
+      place: '○○중학교',
+      program: 'AI·메이커 출강',
+      org: '○○교육지원청',
+    },
+  ],
+};
+// 저장 → 배포. 홈과 /schedule 목록에 자동 반영.`;
 
 export default function AdminPage() {
   const review = collectReview();
   const counts = [
+    { n: courses.length, l: '코스', f: 'courses' },
     { n: tracks.length, l: '교육 트랙', f: 'tracks' },
     { n: miniPrograms.length, l: 'Mini Programs', f: 'miniPrograms' },
-    { n: brands.length, l: '브랜드', f: 'brands' },
-    { n: cases.length, l: '실적', f: 'cases' },
-    { n: labs.length, l: '웹 랩', f: 'labs' },
-    { n: recommendTable.length, l: 'B2B 추천', f: 'recommendTable' },
+    { n: monthlySchedule.entries.length, l: '이달 일정', f: 'monthlySchedule' },
+    { n: cases.length, l: '누적 실적', f: 'cases' },
   ];
 
   return (
@@ -75,7 +76,7 @@ export default function AdminPage() {
             <h3>1. 데이터 구조</h3>
             <span className="muted">배열 하나 = 목록 하나</span>
           </div>
-          <table className="table">
+          <table className="table matrix" style={{ fontSize: 13.5 }}>
             <thead>
               <tr>
                 <th>배열</th>
@@ -86,8 +87,8 @@ export default function AdminPage() {
             <tbody>
               {dataSchema.map((d) => (
                 <tr key={d.array}>
-                  <td className="num">{d.array}</td>
-                  <td className="strong">{d.label}</td>
+                  <td style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12.5 }}>{d.array}</td>
+                  <td>{d.label}</td>
                   <td style={{ color: 'var(--muted)' }}>{d.fields}</td>
                 </tr>
               ))}
@@ -127,27 +128,29 @@ export default function AdminPage() {
 
         <div className="admin-block">
           <div className="admin-block__head">
-            <h3>4. 등록된 브랜드</h3>
-            <Link className="link" href="/brands">
-              /brands <span className="arw" aria-hidden>→</span>
+            <h3>4. 등록된 코스</h3>
+            <Link className="link" href="/course">
+              /course <span className="arw" aria-hidden>→</span>
             </Link>
           </div>
-          <table className="table">
+          <table className="matrix" style={{ fontSize: 13.5 }}>
             <thead>
               <tr>
-                <th>브랜드</th>
-                <th>역할</th>
+                <th>코스</th>
+                <th>교구</th>
+                <th>대상</th>
+                <th>차시</th>
                 <th>상태</th>
-                <th>연결 과정</th>
               </tr>
             </thead>
             <tbody>
-              {brands.map((b) => (
-                <tr key={b.id}>
-                  <td className="strong">{b.wordmark}</td>
-                  <td>{b.role}</td>
-                  <td className="num">{b.status}</td>
-                  <td>{b.program.label}</td>
+              {courses.map((c) => (
+                <tr key={c.id}>
+                  <td style={{ fontWeight: 500 }}>{c.title}</td>
+                  <td>{c.role}</td>
+                  <td>{c.audience}</td>
+                  <td>{c.sessions}</td>
+                  <td style={{ color: 'var(--muted)' }}>{c.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -156,12 +159,12 @@ export default function AdminPage() {
 
         <div className="admin-block" style={{ borderBottom: 'none' }}>
           <div className="admin-block__head">
-            <h3>5. 실적 (원본)</h3>
-            <Link className="link" href="/cases">
-              /cases <span className="arw" aria-hidden>→</span>
+            <h3>5. 누적 실적 (원본)</h3>
+            <Link className="link" href="/schedule#history">
+              /schedule#history <span className="arw" aria-hidden>→</span>
             </Link>
           </div>
-          <table className="table">
+          <table className="matrix" style={{ fontSize: 13.5 }}>
             <thead>
               <tr>
                 <th>연도</th>
@@ -173,10 +176,10 @@ export default function AdminPage() {
             <tbody>
               {cases.map((c) => (
                 <tr key={`${c.year}-${c.client}-${c.program}`}>
-                  <td className="num">{c.year}</td>
+                  <td style={{ color: 'var(--muted)' }}>{c.year}</td>
                   <td>{c.client}</td>
                   <td>{c.program}</td>
-                  <td className="num">{c.kind}</td>
+                  <td style={{ color: 'var(--muted)' }}>{c.kind}</td>
                 </tr>
               ))}
             </tbody>

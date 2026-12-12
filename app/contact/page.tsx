@@ -1,7 +1,7 @@
 import ContactForm from '@/components/ContactForm';
 import { adminTrust, site } from '@/data/site-content';
 
-export const metadata = { title: 'Contact — 문의' };
+export const metadata = { title: 'Contact — 출강·워크숍 문의' };
 
 export default function ContactPage() {
   return (
@@ -9,7 +9,7 @@ export default function ContactPage() {
       <div className="page-head">
         <div className="wrap">
           <p className="eyebrow">Contact</p>
-          <h1 className="page-head__title">문의</h1>
+          <h1 className="page-head__title">출강·워크숍 문의</h1>
           <p className="page-head__lede">
             출강 견적, 교구·S2B 납품, 워크숍. 목적에 맞는 폼으로 바로 보내 주세요.
           </p>

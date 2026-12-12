@@ -1,11 +1,15 @@
 /**
- * techtreespace.com — 사이트 콘텐츠 데이터
+ * techtreespace.com — 사이트 콘텐츠 데이터 (3차 시안 · Course 중심)
  *
  * 이 파일 하나가 사이트의 문구·목록을 모두 가진다.
- * 새 프로그램·브랜드·실적은 아래 배열에 항목만 추가하면 페이지 레이아웃을
+ * 새 코스·프로그램·실적은 아래 배열에 항목만 추가하면 페이지 레이아웃을
  * 건드리지 않고 자동으로 반영된다. (/admin 이 이 파일을 그대로 읽어 보여 준다)
  *
- * 문구 원칙(2차 시안): 한 문장은 짧게, 화면에는 절반 이하로. 설명은 이미지와 여백이 한다.
+ * 문구 원칙(3차): 카드 설명은 두 줄 이내, 섹션마다 문장은 하나.
+ *  - Course  = 우리가 만드는 교구로 여는 세 갈래 코스 (구 Brands)
+ *  - Programs = 기관·대상별 수업과 차시
+ *  - Cases   = 학교·기관 실적
+ *  - About   = 세계관·회사·연락처
  *
  * needsReview: true 항목은 아직 확정되지 않은 정보 표시 — /admin 에서 모아 보여 준다.
  */
@@ -19,7 +23,7 @@ export type Track = {
   sessions: string;
   summary: string;
   topics: string[];
-  brand?: string;
+  courseId?: string;
   needsReview?: string;
 };
 
@@ -29,32 +33,34 @@ export type MiniProgram = {
   audience: string;
   form: string;
   image?: string;
-  needsReview?: string;
 };
 
 export type KitStatus = '판매 중' | '교육용' | '출시 예정' | '준비 중';
 
-export type LineupItem = {
-  name: string;
-  role: string;
-  status: KitStatus;
+export type CourseLink = {
+  label: string;
+  href: string;
+  external?: boolean;
 };
 
-export type Brand = {
+/** 코스 = 교구(브랜드) 하나로 여는 수업 단위. 예전 'Brands' 자리. */
+export type Course = {
   id: string;
   no: string;
-  name: string;
-  wordmark: string;
+  kicker: string;
+  title: string;
+  english: string;
   role: string;
-  audience: string;
   status: KitStatus;
-  href?: string;
-  image?: string;
-  summary: string;
-  lineup: LineupItem[];
-  specs: { label: string; value: string }[];
-  /** 이 브랜드로 여는 교육 과정 */
-  program: { trackId: string; label: string; body: string };
+  audience: string;
+  sessions: string;
+  image: string;
+  /** 카드에 쓰는 두 줄 이내 설명 */
+  short: string;
+  /** 상세 페이지 본문 두 문장 */
+  body: string;
+  facts: { label: string; value: string }[];
+  links: CourseLink[];
   needsReview?: string;
 };
 
@@ -67,15 +73,6 @@ export type CaseEntry = {
   kind: CaseKind;
   note?: string;
   needsReview?: string;
-};
-
-export type Lab = {
-  no: string;
-  name: string;
-  href: string;
-  tag: string;
-  summary: string;
-  points: string[];
 };
 
 export const site = {
@@ -105,40 +102,141 @@ export const heroBanner = {
   tag: 'WORKSHOP',
   title: '12월 tone8 워크숍 · 교사·기관',
   href: '/contact?purpose=workshop',
-  cta: '신청 문의',
-};
+  cta: '신청',
+} as const;
 
+/** 1차 메뉴 4개 + 우측 CTA 버튼 1개 (Contact 메뉴 없음) */
 export const nav = [
+  { href: '/course', label: 'Course' },
   { href: '/programs', label: 'Programs' },
-  { href: '/brands', label: 'Brands' },
-  { href: '/labs', label: 'Labs' },
-  { href: '/cases', label: 'Cases' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/schedule', label: 'Schedule' },
+  { href: '/about', label: 'About' },
 ] as const;
 
-/** 홈 히어로 비주얼 — 실물 부품 사진 */
+/** 헤더·히어로·클로징에서 쓰는 단 하나의 문의 진입점 */
+export const inquiryHref = '/contact?purpose=school';
+export const inquiryLabel = '출강·워크숍 문의';
+
+/** 홈 히어로 — 큰 사진 한 장 */
 export const heroImage = '/images/hero-parts.jpg';
 
-/** 히어로 아래 한 줄 근거 */
-export const proofLine = '2017년 설립 · 서울 광진 · 자체 브랜드 3 · 디지털새싹 10개교 이상';
+export const hero = {
+  titleLine1: 'MAKE × LEARN',
+  titleLine2: 'PLAY × ?',
+  lede: '학교·기관의 수업을 설계하고, 그 수업에 쓰는 교구를 직접 만듭니다.',
+  primary: { label: '출강·기관 문의', href: inquiryHref },
+  secondary: { label: '코스 보기', href: '/course' },
+} as const;
+
+/** 히어로 아래 얇은 신뢰 한 줄 */
+export const proofLine = ['2017 설립', '서울 광진', '자체 교구 3종', '디지털새싹 10개교 이상'];
+
+export const closing = {
+  eyebrow: 'For schools',
+  title: ['학급 하나부터 시작합니다.', '견적서까지 하루면 됩니다.'],
+  note: '기관명 · 대상 · 인원 · 희망 일정만 알려 주세요.',
+  cta: { label: '출강·워크숍 문의', href: inquiryHref },
+} as const;
 
 export const stages = [
   {
+    no: '01',
     en: 'TechTree',
     ko: '기술을 쌓다',
     body: '기초 회로부터 코드까지, 다음 단계로 하나씩.',
   },
   {
+    no: '02',
     en: 'Flower',
     ko: '배움이 피다',
     body: '손으로 만지며 배운 것이 저마다의 꽃으로.',
   },
   {
+    no: '03',
     en: 'Fruit',
     ko: '결과가 맺히다',
     body: '키트와 창작물로 남는 결과.',
   },
 ] as const;
+
+export const courses: Course[] = [
+  {
+    id: 'oscimo',
+    no: '01',
+    kicker: 'SOUND',
+    title: 'oscimo 사운드 코스',
+    english: 'SOUND MAKING',
+    role: '사운드·신스 브랜드',
+    status: '판매 중',
+    audience: '중·고·성인',
+    sessions: '2–4차시',
+    image: '/images/oscimo-pocket-front.jpg',
+    short: '부품을 꽂아 악기를 만들고, 6개 노브로 비트를 만듭니다.',
+    body: 'tone8을 조립해 16스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
+    facts: [
+      { label: '대상', value: '중·고·성인' },
+      { label: '차시', value: '2–4차시' },
+      { label: '교구', value: 'oscimo tone8' },
+      { label: '수업 형태', value: '무납땜 조립 + 연주' },
+    ],
+    links: [
+      { label: 'oscimo.com', href: 'https://oscimo.com', external: true },
+      { label: 'oscimo Studio', href: 'https://oscimo.com/studio', external: true },
+      { label: 'X-Lab', href: 'https://xlab.oscimo.com/', external: true },
+    ],
+    needsReview: 'cube 출시 일정 확인',
+  },
+  {
+    id: 'xrover',
+    no: '02',
+    kicker: 'ROBOT · AI',
+    title: 'xrover 로봇·AI 코스',
+    english: 'ROBOT & MOBILITY',
+    role: '로봇·모빌리티 브랜드',
+    status: '출시 예정',
+    audience: '중·고',
+    sessions: '2–8차시',
+    image: '/images/xrover-shield.jpg',
+    short: '궤도형 로봇을 조립하고, 주행과 센서 제어까지.',
+    body: '모터와 보드를 직접 얹고 코드로 움직입니다. 조립에서 끝나지 않고 주행 시험까지 갑니다.',
+    facts: [
+      { label: '대상', value: '중·고' },
+      { label: '차시', value: '2–8차시' },
+      { label: '보드', value: 'ESP32-S3' },
+      { label: '구동', value: 'N20 엔코더 모터' },
+    ],
+    links: [
+      { label: '과정 문의', href: '/contact?purpose=school' },
+      { label: '교구·납품 문의', href: '/contact?purpose=kit' },
+    ],
+    needsReview: '출시 일정·최종 사양 확인',
+  },
+  {
+    id: 'kitiz',
+    no: '03',
+    kicker: 'MAKER · 2H',
+    title: 'KITIZ 메이커 2시간 코스',
+    english: 'MAKER IN 2 HOURS',
+    role: '메이커 입문 키트 브랜드',
+    status: '판매 중',
+    audience: '초·중·고',
+    sessions: '2시간 단발',
+    image: '/images/kit-spaceship.jpg',
+    short: '2시간에 완성하는 입문 키트. 오토마타·전자놀이·아크릴 램프.',
+    body: '장비 소개와 안전교육, 조립, 결과 공유까지 2시간. 학급 단위로 같은 날 끝납니다.',
+    facts: [
+      { label: '대상', value: '초·중·고' },
+      { label: '차시', value: '2시간 단발' },
+      { label: '라인업', value: '15종' },
+      { label: '대표 과정', value: '오토마타 버드모빌' },
+    ],
+    links: [
+      { label: '2시간 프로그램 보기', href: '/programs#mini' },
+      { label: '교구·S2B 납품', href: '/contact?purpose=kit' },
+    ],
+    needsReview: '현행 15종 목록·단가 확인',
+  },
+];
 
 export const tracks: Track[] = [
   {
@@ -161,6 +259,7 @@ export const tracks: Track[] = [
     sessions: '2–4차시',
     summary: '레이저커팅·드론·메이커로 직업의 결을 직접 보여 줍니다.',
     topics: ['레이저커팅', '드론', '메이커', '디자인씽킹'],
+    courseId: 'kitiz',
   },
   {
     id: 'pro',
@@ -181,7 +280,7 @@ export const tracks: Track[] = [
     sessions: '2–4차시',
     summary: '악기를 만들며 배우는 전자음악. tone8을 조립하고 비트를 만듭니다.',
     topics: ['oscimo tone8', '아두이노', '시퀀서', '합성'],
-    brand: 'oscimo',
+    courseId: 'oscimo',
   },
 ];
 
@@ -196,7 +295,7 @@ export const miniPrograms: MiniProgram[] = [
   { name: '아두이노 등대', time: '2시간', audience: '중·고', form: '아두이노·센서', image: '/images/kit-lighthouse.jpg' },
 ];
 
-/** B2B 안내 — 대상·차시별 추천 */
+/** 대상·차시별 추천 표 */
 export const recommendTable = [
   {
     audience: '초등',
@@ -238,90 +337,6 @@ export const adminTrust = [
     body: '노트북·재료·교구까지 저희가 준비합니다.',
   },
 ] as const;
-
-export const brands: Brand[] = [
-  {
-    id: 'oscimo',
-    no: '01',
-    name: 'oscimo',
-    wordmark: 'oscimo',
-    role: '사운드·신스 브랜드',
-    audience: '중·고·성인',
-    status: '판매 중',
-    href: 'https://oscimo.com',
-    image: '/images/oscimo-pocket-front.jpg',
-    summary: '직접 만지고 조립하는 전자악기. pocket · tone8 · cube.',
-    lineup: [
-      { name: 'oscimo pocket', role: '포켓 그루브박스', status: '판매 중' },
-      { name: 'oscimo tone8', role: '라이브 시퀀서·교육 표준', status: '교육용' },
-      { name: 'oscimo cube', role: '아날로그 모듈러', status: '준비 중' },
-    ],
-    specs: [
-      { label: '설계', value: '자체 PCB·펌웨어' },
-      { label: '수업', value: '사운드 메이킹 2–4차시' },
-      { label: '스튜디오', value: 'oscimo.com/studio' },
-    ],
-    program: {
-      trackId: 'sound',
-      label: '사운드·전자음악 진로체험',
-      body: '부품을 꽂아 악기를 만들고, 6개 노브로 비트를 만듭니다.',
-    },
-    needsReview: 'cube 출시 일정 확인',
-  },
-  {
-    id: 'xrover',
-    no: '02',
-    name: 'xrover',
-    wordmark: 'xrover',
-    role: '로봇·모빌리티 브랜드',
-    audience: '중·고',
-    status: '출시 예정',
-    image: '/images/xrover-shield.jpg',
-    summary: '궤도로 움직이는 교육용 로봇. 모터와 보드를 직접 얹습니다.',
-    lineup: [
-      { name: 'xrover', role: '궤도형 모빌리티 로봇', status: '출시 예정' },
-      { name: 'xrover shield', role: '확장 쉴드 PCB', status: '준비 중' },
-    ],
-    specs: [
-      { label: '구동', value: 'N20 엔코더 모터' },
-      { label: '보드', value: 'ESP32-S3' },
-      { label: '수업', value: '로봇·AI 메이커 4–8차시' },
-    ],
-    program: {
-      trackId: 'career',
-      label: '로봇·AI 모빌리티 메이커교육',
-      body: '조립에서 끝나지 않고 주행과 센서 제어까지.',
-    },
-    needsReview: '출시 일정·최종 사양 확인',
-  },
-  {
-    id: 'kitiz',
-    no: '03',
-    name: 'KITIZ',
-    wordmark: 'KITIZ',
-    role: '메이커 입문 키트 브랜드',
-    audience: '초·중·고',
-    status: '판매 중',
-    image: '/images/kit-minikart.jpg',
-    summary: '2시간에 완성하는 15종 입문 키트. 대표 과정은 오토마타 버드모빌.',
-    lineup: [
-      { name: 'KITIZ 15종', role: '차시별 입문 키트', status: '판매 중' },
-      { name: '오토마타 버드모빌', role: 'MDF 조립·레이저 각인', status: '판매 중' },
-      { name: 'tone8 S2B 키트', role: '학교 납품 규격', status: '교육용' },
-    ],
-    specs: [
-      { label: '구성', value: '15종 라인업' },
-      { label: '기준', value: '2시간·비지도형' },
-      { label: '납품', value: 'S2B·기관 견적' },
-    ],
-    program: {
-      trackId: 'career',
-      label: '2시간 메이커·레이저·3D 입문',
-      body: '장비 소개와 안전교육, 조립, 결과 공유까지 2시간.',
-    },
-    needsReview: '현행 15종 목록·단가 확인',
-  },
-];
 
 export const caseKinds: { id: CaseKind | 'all'; label: string }[] = [
   { id: 'all', label: '전체' },
@@ -402,6 +417,80 @@ export const cases: CaseEntry[] = [
   },
 ];
 
+/** 홈에서 보여 줄 최근 실적 행 수 */
+export const recentCaseCount = 3;
+
+/* ---------- 이달의 출강 일정 ---------- */
+
+export type ScheduleEntry = {
+  /** 화면에 그대로 쓰는 날짜 */
+  date: string;
+  weekday: string;
+  place: string;
+  program: string;
+  org?: string;
+  tag?: string;
+};
+
+/**
+ * 공개 가능한 학교·기관 출강 일정만 넣는다.
+ * 개인 일정(병원·모임·가족)은 절대 넣지 않는다.
+ */
+export const monthlySchedule = {
+  month: '2026.12',
+  eyebrow: 'This month',
+  title: '이달의 출강 일정',
+  entries: [
+    {
+      date: '12.14',
+      weekday: '월',
+      place: '창덕여중',
+      program: '레이저커팅 오토마타 버드모빌',
+      org: '중구진로센터',
+    },
+    {
+      date: '12.15',
+      weekday: '화',
+      place: '장원중',
+      program: '레이저커팅 오토마타 버드모빌',
+      org: '중구진로센터',
+    },
+    {
+      date: '12.16',
+      weekday: '수',
+      place: '강일중',
+      program: 'AI·메이커 출강',
+    },
+    {
+      date: '12.17',
+      weekday: '목',
+      place: '김포과기고',
+      program: 'AI·메이커 출강',
+    },
+    {
+      date: '12.19',
+      weekday: '토',
+      place: '광동중',
+      program: '디지털새싹 AI 수업',
+      org: '가톨릭대 디지털새싹',
+    },
+    {
+      date: '12.20',
+      weekday: '일',
+      place: '테크트리스페이스',
+      program: '12월 oscimo tone8 워크숍',
+      tag: 'WORKSHOP',
+    },
+  ] as ScheduleEntry[],
+  note: '공개 가능한 기관 일정만 표시합니다. 빈 날짜는 협의로 정합니다.',
+  cta: {
+    label: '이달의 빈 일정 문의하기',
+    href: '/contact?purpose=school',
+  },
+  historyTitle: 'History',
+  historySub: '누적 실적',
+} as const;
+
 export const designThinking = [
   { no: '01', name: '공감', en: 'EMPATHIZE', body: '쓰는 사람을 먼저 봅니다.' },
   { no: '02', name: '정의', en: 'DEFINE', body: '풀 문제를 한 문장으로.' },
@@ -416,32 +505,23 @@ export const partners = [
   { name: 'KAIoT협회', role: '디자인·AIoT 강의' },
 ] as const;
 
-export const labs: Lab[] = [
-  {
-    no: '01',
-    name: 'oscimo Studio',
-    href: 'https://oscimo.com/studio',
-    tag: 'WEB AUDIO',
-    summary: '설치 없이 브라우저에서 여는 신스 스튜디오.',
-    points: ['무설치', '프리셋 저장', 'tone8 16스텝'],
-  },
-  {
-    no: '02',
-    name: 'Oscimo X-Lab',
-    href: 'https://xlab.oscimo.com/',
-    tag: 'EXPERIMENT',
-    summary: '회로와 소리를 시험한 기록을 모아 두는 작업실.',
-    points: ['실험 기록', '회로 시험', '사운드'],
-  },
-  {
-    no: '03',
-    name: 'RetroSynth',
-    href: 'https://techtreespace.github.io/retro-synth-station/',
-    tag: 'OPEN SOURCE',
-    summary: '옛 신스를 웹으로 옮긴 오픈소스 스테이션.',
-    points: ['오픈소스', '무료', '수업용'],
-  },
-];
+/** /about — 회사 소개 문단 */
+export const about = {
+  lede: '2017년부터 학교·기관에서 메이커·AI 수업을 해 왔고, 그 수업에 쓰는 교구를 직접 설계합니다.',
+  paragraphs: [
+    '테크트리스페이스는 2017년에 문을 연 메이커·AI 교육 회사입니다. 학교와 기관의 수업을 설계하고, 그 수업에 쓰는 교구를 직접 설계해 만듭니다.',
+    '회로를 설계하고 펌웨어를 쓰고, 교안을 씁니다. 강사가 만든 교구로 강사가 가르치기 때문에 수업에서 막히는 지점을 먼저 압니다.',
+    '이름은 나무에서 왔습니다. 기술을 쌓고(TechTree), 배움으로 꽃을 피우고(Flower), 결과를 열매로 맺습니다(Fruit).',
+  ],
+  facts: [
+    { label: '설립', value: '2017' },
+    { label: '소재', value: '서울 광진구 아차산로 623, 3층 303호' },
+    { label: '하는 일', value: '메이커·AI·UI/UX 교육 / 교구 설계' },
+    { label: '코스', value: 'oscimo · xrover · KITIZ' },
+    { label: '메일', value: 'fairway911@techtreespace.com' },
+    { label: '운영 시간', value: '평일 10:00–18:00 (수업일 변동)' },
+  ],
+} as const;
 
 export const contactPurposes = [
   {
@@ -463,10 +543,9 @@ export const contactPurposes = [
 
 /** /admin 에서 보여 줄 데이터 구조 요약 */
 export const dataSchema = [
+  { array: 'courses', label: '코스', fields: 'no · title · audience · sessions · facts' },
   { array: 'tracks', label: '교육 트랙', fields: 'no · title · audience · sessions · topics' },
   { array: 'miniPrograms', label: 'Mini Programs', fields: 'name · time · audience · form · image' },
-  { array: 'brands', label: '브랜드', fields: 'name · role · status · lineup · program' },
-  { array: 'recommendTable', label: 'B2B 추천 표', fields: 'audience · single · long' },
+  { array: 'recommendTable', label: '대상·차시 표', fields: 'audience · single · long' },
   { array: 'cases', label: '실적', fields: 'year · client · program · kind' },
-  { array: 'labs', label: '웹 랩', fields: 'name · href · summary · points' },
 ] as const;

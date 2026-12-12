@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { nav, site } from '@/data/site-content';
+import { inquiryHref, inquiryLabel, nav, site } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export default function SiteHeader() {
@@ -48,8 +48,8 @@ export default function SiteHeader() {
             ))}
           </nav>
 
-          <Link href="/contact" className="btn header__cta">
-            문의하기
+          <Link href={inquiryHref} className="btn header__cta">
+            {inquiryLabel}
           </Link>
 
           <button
@@ -88,8 +88,8 @@ export default function SiteHeader() {
         </nav>
 
         <div className="mobile-menu__foot">
-          <Link href="/contact" className="btn" onClick={() => setOpen(false)}>
-            문의하기
+          <Link href={inquiryHref} className="btn" onClick={() => setOpen(false)}>
+            {inquiryLabel}
           </Link>
           <p className="mobile-menu__mail">{site.email}</p>
         </div>
