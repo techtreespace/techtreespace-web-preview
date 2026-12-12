@@ -139,7 +139,7 @@ export const proofLine = ['2017 설립', '서울 광진', '자체 교구 3종', 
 
 export const closing = {
   eyebrow: 'For schools',
-  title: ['학급 하나부터 시작합니다.', '견적서까지 하루면 됩니다.'],
+  title: ['한 학급부터 시작합니다.', '견적서까지 하루면 됩니다.'],
   note: '기관명 · 대상 · 인원 · 희망 일정만 알려 주세요.',
   cta: { label: '출강·워크숍 문의', href: inquiryHref },
 } as const;
