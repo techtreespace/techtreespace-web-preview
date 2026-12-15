@@ -3,13 +3,9 @@
 import { useMemo, useState } from 'react';
 import { caseKinds, cases, type CaseKind } from '@/data/site-content';
 
-const kindLabel: Record<CaseKind, string> = {
-  school: 'SCHOOL',
-  care: 'CARE',
-  org: 'ORG',
-  show: 'SHOW',
-  product: 'PRODUCT',
-};
+const kindLabel = Object.fromEntries(
+  caseKinds.filter((k) => k.id !== 'all').map((k) => [k.id, k.label]),
+) as Record<CaseKind, string>;
 
 export default function CaseExplorer() {
   const [kind, setKind] = useState<CaseKind | 'all'>('all');
@@ -34,7 +30,7 @@ export default function CaseExplorer() {
           </button>
         ))}
         <span className="filter__count">
-          {String(list.length).padStart(2, '0')} / {String(cases.length).padStart(2, '0')}
+          {list.length}건 / 전체 {cases.length}건
         </span>
       </div>
 

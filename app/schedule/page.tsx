@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ClosingBand from '@/components/ClosingBand';
 import CaseExplorer from '@/components/CaseExplorer';
-import { cases, designThinking, monthlySchedule } from '@/data/site-content';
+import { designThinking, monthlySchedule } from '@/data/site-content';
 
 export const metadata = { title: 'Schedule — 이달의 출강 · 누적 실적' };
 
@@ -10,7 +10,6 @@ export default function SchedulePage() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">Schedule</p>
           <h1 className="page-head__title">
             이달의 출강과
             <br />
@@ -27,12 +26,9 @@ export default function SchedulePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">{monthlySchedule.eyebrow}</p>
-              <h2 className="h2 mt-8">
+              <h2 className="h2">
                 {monthlySchedule.title}{' '}
-                <span className="muted" style={{ fontSize: '0.5em', fontWeight: 400, letterSpacing: 0 }}>
-                  {monthlySchedule.month}
-                </span>
+                <span className="h2__sub">{monthlySchedule.month}</span>
               </h2>
             </div>
             <div className="section__head-side">
@@ -70,13 +66,10 @@ export default function SchedulePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">History</p>
-              <h2 className="h2 mt-8">누적 실적</h2>
+              <h2 className="h2">누적 실적</h2>
             </div>
             <div className="section__head-side">
-              <span className="section__note">
-                {cases.length}건 · 유형으로 걸러 봅니다.
-              </span>
+              <span className="section__note">유형으로 걸러 봅니다</span>
             </div>
           </div>
 
@@ -89,8 +82,7 @@ export default function SchedulePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Method</p>
-              <h2 className="h2 mt-8">수업은 디자인씽킹 다섯 단계로</h2>
+              <h2 className="h2">수업은 디자인씽킹 다섯 단계로</h2>
             </div>
           </div>
 

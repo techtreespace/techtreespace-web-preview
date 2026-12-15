@@ -50,6 +50,16 @@
 
 남은 사진(`kit-*.jpg`)은 2시간 프로그램 카드용 실사다.
 
+## unslop 다듬기 (2026-12-15)
+
+`heydamir/unslop` 기준(라이트 슬롭 → Polish 모드)으로 AI·템플릿 티만 걷어냈다. 브랜드·구조·자산은 그대로다.
+
+- **중복 라벨 제거**: 섹션 제목 위 `Course` / `Programs` / `Schedule` / `Tracks` / `Supply` / `History` / `Method` / `About` 등 영문 eyebrow와 코스 카드 3장에 반복되던 `TechTreeSpace Course`를 없앴다. 제목에 없는 정보를 주던 `회사 소개`·`행정`만 남겼다.
+- **대문자 트래킹 정리**: `WORKSHOP` 배지 → `워크숍`(오렌지 텍스트), 표 머리·푸터 컬럼·푸터 메타·연락처 라벨을 문장형으로. 코스 kicker·트랙 영문명도 한글/문장형으로 바꿔 `사운드 코스 →`처럼 읽히게 했다.
+- **한국어 타이포(cjk.md)**: 본문 자간 0, 제목 자간 -0.02em, 본문 line-height 1.65, `word-break: keep-all` + `overflow-wrap: anywhere`, 짧은 제목·카드 제목에 `text-wrap: balance`. 히어로 `×` 기호의 기울임을 바로 세웠고 텍스트 그림자를 뺐다.
+- **문장부호**: 명사구로 끝나는 목록(증빙·결제, 강사 서류)의 마침표를 걷고 서술문은 유지.
+- **간격·모션**: 4px 배수로 정리(17/18/22px → 16/24px 등), `transition-all`·이미지 `hover:scale` 제거, 전환은 색·표면만 이름 붙여 지정, `:focus-visible` 링 추가.
+
 ## 실행
 
 ```bash

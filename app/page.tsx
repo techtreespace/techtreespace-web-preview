@@ -69,7 +69,6 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Course</p>
               <h2 className="h2">직접 만든 교구로 진행하는 세 가지 코스</h2>
             </div>
             <div className="section__head-side">
@@ -87,12 +86,12 @@ export default function HomePage() {
                   <img src={asset(c.image)} alt={`${c.title} 교구`} loading="lazy" />
                 </div>
                 <div className="course-flush__body">
-                  <p className="course-flush__cat">TechTreeSpace Course</p>
+                  <p className="course-flush__cat">{c.kicker}</p>
                   <h3 className="course-flush__title">{c.title}</h3>
                   <p className="course-flush__desc">{c.short}</p>
                   <div className="course-flush__foot">
                     <span className="course-flush__meta">
-                      {c.audience} · {c.sessions}
+                      {c.audience} · {c.sessions} · {c.status}
                     </span>
                     <span className="course-flush__more">
                       자세히 보기 <span className="arw" aria-hidden>→</span>
@@ -110,7 +109,6 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Programs</p>
               <h2 className="h2">대상과 차시로 고르는 수업</h2>
             </div>
             <div className="section__head-side">
@@ -159,7 +157,6 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Schedule</p>
               <h2 className="h2">
                 이달의 출강 일정과 누적 실적{' '}
                 <span className="h2__sub">{monthlySchedule.month}</span>
@@ -196,9 +193,7 @@ export default function HomePage() {
           </div>
 
           <div className="sub-head">
-            <h3>
-              최근 실적 <span>History</span>
-            </h3>
+            <h3>최근 실적</h3>
             <Link href="/schedule#history" className="link">
               전체 기록 <span className="arw" aria-hidden>→</span>
             </Link>

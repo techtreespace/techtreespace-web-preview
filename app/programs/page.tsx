@@ -16,7 +16,6 @@ export default function ProgramsPage() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">Programs</p>
           <h1 className="page-head__title">
             대상과 차시로
             <br />
@@ -60,7 +59,6 @@ export default function ProgramsPage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Tracks</p>
               <h2 className="h2">네 갈래의 수업</h2>
             </div>
           </div>
@@ -105,7 +103,6 @@ export default function ProgramsPage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Mini programs</p>
               <h2 className="h2">두 시간에 끝나는 수업</h2>
             </div>
             <div className="section__head-side">
@@ -129,7 +126,7 @@ export default function ProgramsPage() {
             ))}
           </div>
 
-          <p className="muted mt-32" style={{ fontSize: 13 }}>
+          <p className="note mt-32">
             가격은 인원·차시·재료에 따라 달라 문의로 안내합니다.
           </p>
         </div>
@@ -140,8 +137,8 @@ export default function ProgramsPage() {
         <div className="wrap">
           <div className="info-grid">
             <div className="info-block">
-              <p className="eyebrow">Administration</p>
-              <h2 className="h2 mt-16">담당자가 준비할 것은 날짜와 인원뿐입니다</h2>
+              <p className="eyebrow">행정</p>
+              <h2 className="h2 mt-8">담당자가 준비할 것은 날짜와 인원뿐입니다</h2>
               <div className="mt-24">
                 <Link href="/contact?purpose=school" className="btn">
                   출강·견적 문의
@@ -150,10 +147,10 @@ export default function ProgramsPage() {
             </div>
 
             <div className="info-block">
-              <ul className="partner-list" style={{ marginTop: 0 }}>
+              <ul className="partner-list partner-list--flush">
                 {adminTrust.map((t) => (
                   <li key={t.label}>
-                    <b style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{t.label}</b>
+                    <b className="partner-list__k">{t.label}</b>
                     <span>{t.body}</span>
                   </li>
                 ))}

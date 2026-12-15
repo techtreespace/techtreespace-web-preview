@@ -57,7 +57,7 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={onSubmit}>
-      <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em' }}>문의 목적</div>
+      <div className="form-label">문의 목적</div>
       <div className="purpose">
         {contactPurposes.map((p) => (
           <button
@@ -127,7 +127,7 @@ export default function ContactForm() {
           문의 내용 정리 →
         </button>
         {mailto ? (
-          <a className="btn btn--ghost" href={mailto}>
+          <a className="btn btn--line" href={mailto}>
             메일 앱으로 보내기 ↗
           </a>
         ) : null}

@@ -22,7 +22,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4>Menu</h4>
+            <h4>메뉴</h4>
             <ul>
               {nav.map((item) => (
                 <li key={item.href}>
@@ -36,7 +36,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4>Course</h4>
+            <h4>코스</h4>
             <ul>
               {courses.map((c) => (
                 <li key={c.id}>
@@ -52,7 +52,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4>More</h4>
+            <h4>더 보기</h4>
             <ul>
               <li>
                 <Link href="/contact?purpose=kit">교구·S2B 납품</Link>
@@ -79,7 +79,7 @@ export default function SiteFooter() {
         <div className="footer__base">
           <span>© {new Date().getFullYear()} TechTreeSpace. All rights reserved.</span>
           <span>
-            SINCE {site.since} · SEOUL, KR · UPDATED {site.updatedAt}
+            {site.since}년 설립 · 서울 광진 · {site.updatedAt} 갱신
           </span>
         </div>
       </div>

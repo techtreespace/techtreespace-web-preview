@@ -9,7 +9,6 @@ export default function AboutPage() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">About</p>
           <h1 className="page-head__title">
             기술을 쌓아 꽃을 피우고,
             <br />
@@ -25,8 +24,10 @@ export default function AboutPage() {
           <div className="stages">
             {stages.map((s) => (
               <article className="stage" key={s.en}>
-                <div className="stage__no">{s.no}</div>
-                <div className="stage__en">{s.en}</div>
+                <div className="stage__meta">
+                  <span className="stage__no">{s.no}</span>
+                  <span className="stage__en">{s.en}</span>
+                </div>
                 <h2 className="stage__title">{s.ko}</h2>
                 <p className="stage__body">{s.body}</p>
               </article>
@@ -40,10 +41,8 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="info-grid">
             <div className="prose">
-              <p className="eyebrow">Company</p>
-              <h2 className="h2 mt-16" style={{ marginBottom: 22 }}>
-                {site.name}
-              </h2>
+              <p className="eyebrow">회사 소개</p>
+              <h2 className="h2 mt-8">{site.name}</h2>
               {about.paragraphs.map((p) => (
                 <p key={p.slice(0, 12)}>{p}</p>
               ))}
@@ -68,12 +67,11 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="info-grid">
             <div className="info-block">
-              <p className="eyebrow">Partners</p>
-              <h3 className="mt-8">함께한 곳</h3>
+              <h3>함께한 곳</h3>
               <ul className="partner-list">
                 {partners.map((p) => (
                   <li key={p.name}>
-                    <b style={{ fontWeight: 500 }}>{p.name}</b>
+                    <b className="partner-list__k">{p.name}</b>
                     <span>{p.role}</span>
                   </li>
                 ))}
@@ -81,12 +79,11 @@ export default function AboutPage() {
             </div>
 
             <div className="info-block">
-              <p className="eyebrow">Contact</p>
-              <h3 className="mt-8">연락처</h3>
+              <h3>연락처</h3>
               <ul className="partner-list">
                 <li>
                   <span>주소</span>
-                  <b style={{ fontWeight: 400, textAlign: 'right' }}>{site.address}</b>
+                  <b className="partner-list__k partner-list__k--plain">{site.address}</b>
                 </li>
                 <li>
                   <span>메일</span>
@@ -94,7 +91,7 @@ export default function AboutPage() {
                 </li>
                 <li>
                   <span>운영 시간</span>
-                  <b style={{ fontWeight: 400 }}>{site.hours}</b>
+                  <b className="partner-list__k partner-list__k--plain">{site.hours}</b>
                 </li>
                 <li>
                   <span>문의</span>

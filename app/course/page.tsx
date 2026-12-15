@@ -10,7 +10,6 @@ export default function CoursePage() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">Course</p>
           <h1 className="page-head__title">
             직접 만든 교구로
             <br />
@@ -70,7 +69,6 @@ export default function CoursePage() {
         <div className="wrap">
           <div className="section__head">
             <div className="section__head-main">
-              <p className="eyebrow">Supply</p>
               <h2 className="h2">학급 단위로 납품합니다</h2>
             </div>
             <div className="section__head-side">

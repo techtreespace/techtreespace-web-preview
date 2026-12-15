@@ -86,7 +86,7 @@ export const site = {
   address: '서울 광진구 아차산로 623, 3층 303호',
   addressEn: '3F #303, 623 Achasan-ro, Gwangjin-gu, Seoul',
   hours: '평일 10:00–18:00 (수업일 변동)',
-  updatedAt: '2026-12-12',
+  updatedAt: '2026-12-15',
   external: {
     oscimo: 'https://oscimo.com',
     oscimoStudio: 'https://oscimo.com/studio',
@@ -99,7 +99,7 @@ export const site = {
 
 /** 홈 상단 얇은 배너 — 이 객체 하나만 바꾸면 배너가 교체된다. */
 export const heroBanner = {
-  tag: 'WORKSHOP',
+  tag: '워크숍',
   title: '12월 tone8 워크숍 · 교사·기관',
   href: '/contact?purpose=workshop',
   cta: '신청',
@@ -169,7 +169,7 @@ export const courses: Course[] = [
   {
     id: 'oscimo',
     no: '01',
-    kicker: 'SOUND',
+    kicker: '사운드',
     title: 'oscimo 사운드 코스',
     english: 'SOUND MAKING',
     role: '사운드·신스 브랜드',
@@ -195,7 +195,7 @@ export const courses: Course[] = [
   {
     id: 'xrover',
     no: '02',
-    kicker: 'ROBOT · AI',
+    kicker: '로봇·AI',
     title: 'xrover 로봇·AI 코스',
     english: 'ROBOT & MOBILITY',
     role: '로봇·모빌리티 브랜드',
@@ -220,7 +220,7 @@ export const courses: Course[] = [
   {
     id: 'kitiz',
     no: '03',
-    kicker: 'MAKER · 2H',
+    kicker: '메이커·2시간',
     title: 'KITIZ 메이커 2시간 코스',
     english: 'MAKER IN 2 HOURS',
     role: '메이커 입문 키트 브랜드',
@@ -249,7 +249,7 @@ export const tracks: Track[] = [
     id: 'digital-sprout',
     no: '01',
     title: 'AI·디지털새싹',
-    english: 'DIGITAL SPROUT',
+    english: 'Digital Sprout',
     audience: '초·중',
     sessions: '2–8차시',
     summary: 'AI를 읽고 다루는 수업. 웨어러블·로봇팔·게임·우주개척을 학급 단위로.',
@@ -260,7 +260,7 @@ export const tracks: Track[] = [
     id: 'career',
     no: '02',
     title: '진로체험·메이커',
-    english: 'CAREER & MAKER',
+    english: 'Career & Maker',
     audience: '중·고',
     sessions: '2–4차시',
     summary: '레이저커팅·드론·메이커로 직업의 결을 직접 보여 줍니다.',
@@ -271,7 +271,7 @@ export const tracks: Track[] = [
     id: 'pro',
     no: '03',
     title: '성인·디자이너',
-    english: 'ADULT & DESIGNER',
+    english: 'Adult & Designer',
     audience: '성인',
     sessions: '4–8차시',
     summary: '무설치·무료 계정 기준의 실무형 수업. Figma UI/UX와 AIoT.',
@@ -281,7 +281,7 @@ export const tracks: Track[] = [
     id: 'sound',
     no: '04',
     title: '사운드 메이킹',
-    english: 'SOUND MAKING',
+    english: 'Sound Making',
     audience: '중·고·성인',
     sessions: '2–4차시',
     summary: '악기를 만들며 배우는 전자음악. tone8을 조립하고 비트를 만듭니다.',
@@ -332,11 +332,11 @@ export const adminTrust = [
   },
   {
     label: '증빙·결제',
-    body: '전자세금계산서, 현장 카드결제, 견적서·강의계획서.',
+    body: '전자세금계산서, 현장 카드결제, 견적서·강의계획서',
   },
   {
     label: '강사 서류',
-    body: '이력서·개인정보동의서·성범죄경력조회 동의서 완비.',
+    body: '이력서·개인정보동의서·성범죄경력조회 동의서 완비',
   },
   {
     label: '수업 준비',
@@ -444,7 +444,6 @@ export type ScheduleEntry = {
  */
 export const monthlySchedule = {
   month: '2026.12',
-  eyebrow: 'This month',
   title: '이달의 출강 일정',
   entries: [
     {
@@ -485,7 +484,7 @@ export const monthlySchedule = {
       weekday: '일',
       place: '테크트리스페이스',
       program: '12월 oscimo tone8 워크숍',
-      tag: 'WORKSHOP',
+      tag: '워크숍',
     },
   ] as ScheduleEntry[],
   note: '공개 가능한 기관 일정만 표시합니다. 빈 날짜는 협의로 정합니다.',

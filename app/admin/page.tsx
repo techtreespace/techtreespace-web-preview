@@ -51,7 +51,6 @@ export default function AdminPage() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">Data</p>
           <h1 className="page-head__title">콘텐츠 관리</h1>
           <p className="page-head__lede">
             모든 목록은 data/site-content.ts 한 파일에서 나옵니다. 항목을 추가하면 페이지를 고치지
