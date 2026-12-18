@@ -46,7 +46,7 @@
 | --- | --- |
 | `hero-lego-style.jpg` | 홈 풀블리드 히어로 (1344×756, 16:9) |
 | `tone8-assembled-angle.jpg` | oscimo 코스 카드·코스 블록 — tone8 실물 45° (1200×900, 4:3, `#f7f7f7` 스튜디오 톤) |
-| `tone8-playing.jpg` · `tone8-assembled-top.jpg` · `tone8-kit.jpg` | /course 「수업에 쓰는 tone8 한 벌」 3컷 (3:2, oscimo.com 사진 그대로) |
+| `tone8-playing.jpg` · `tone8-assembled-top.jpg` · `tone8-kit.jpg` | /course 「수업에 쓰는 tone8 키트」 3컷 (3:2, oscimo.com 사진 그대로) |
 | `course-xrover.jpg` · `course-kitiz.jpg` | 남은 코스 카드 2장 (1152×864, 4:3, 같은 배경·조명) |
 | `cta-left.png` · `cta-right.png` | 클로징 밴드 양쪽 교구 컷 (배경을 밴드 색 `#f5f5f7`에 정확히 맞춤) |
 

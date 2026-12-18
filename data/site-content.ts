@@ -278,7 +278,7 @@ export const tone8Shots: ProductShot[] = [
   },
   {
     src: '/images/tone8-kit.jpg',
-    label: '키트 한 벌',
+    label: '키트 구성',
     meta: '9 items · 176 × 46 mm',
     alt: '키트 구성품을 펼쳐 놓은 모습 — 브레드보드, 점퍼, 나노, 택트, 가변저항, LED, 저항, 잭, USB 케이블',
     width: 1134,

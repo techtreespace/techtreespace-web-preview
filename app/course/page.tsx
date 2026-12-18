@@ -71,7 +71,7 @@ export default function CoursePage() {
           <div className="section__head">
             <div className="section__head-main">
               <h2 className="h2">
-                수업에 쓰는 tone8 한 벌 <span className="h2__sub">oscimo</span>
+                수업에 쓰는 tone8 키트 <span className="h2__sub">oscimo</span>
               </h2>
             </div>
             <div className="section__head-side">
