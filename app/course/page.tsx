@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ClosingBand from '@/components/ClosingBand';
-import { adminTrust, courses } from '@/data/site-content';
+import ShotStrip from '@/components/ShotStrip';
+import { adminTrust, courses, tone8Shots } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export const metadata = { title: 'Course — 코스' };
@@ -63,6 +64,34 @@ export default function CoursePage() {
           </section>
         ))}
       </div>
+
+      {/* tone8 실물 컷 — oscimo.com 에 올린 사진 그대로 */}
+      <section className="section section--tight">
+        <div className="wrap">
+          <div className="section__head">
+            <div className="section__head-main">
+              <h2 className="h2">
+                수업에 쓰는 tone8 한 벌 <span className="h2__sub">oscimo</span>
+              </h2>
+            </div>
+            <div className="section__head-side">
+              <p className="section__note">
+                브레드보드에 나노와 택트 다섯, 노브 여섯. 납땜 없이 꽂아 첫 소리까지 갑니다.
+              </p>
+              <a
+                className="link"
+                href="https://oscimo.com/products/tone8"
+                target="_blank"
+                rel="noreferrer"
+              >
+                oscimo.com에서 보기 <span className="arw" aria-hidden>↗</span>
+              </a>
+            </div>
+          </div>
+
+          <ShotStrip shots={tone8Shots} />
+        </div>
+      </section>
 
       {/* 납품·행정 */}
       <section className="section band">

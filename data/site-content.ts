@@ -176,9 +176,9 @@ export const courses: Course[] = [
     status: '판매 중',
     audience: '중·고·성인',
     sessions: '2–4차시',
-    image: '/images/course-oscimo.jpg',
+    image: '/images/tone8-assembled-angle.jpg',
     short: '부품을 꽂아 악기를 만들고, 6개 노브로 비트를 만듭니다.',
-    body: 'tone8을 조립해 16스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
+    body: 'tone8을 조립해 8스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
     facts: [
       { label: '대상', value: '중·고·성인' },
       { label: '차시', value: '2–4차시' },
@@ -241,6 +241,48 @@ export const courses: Course[] = [
       { label: '교구·S2B 납품', href: '/contact?purpose=kit' },
     ],
     needsReview: '현행 15종 목록·단가 확인',
+  },
+];
+
+/**
+ * tone8 실물 컷 — oscimo.com /products/tone8 에 올라간 사진 그대로.
+ * (2026-12-17 갱신본: 45° 완성 컷 · 탑뷰 · 키트 구성품 · 동작 컷)
+ * 칸의 비율은 3:2 하나로 고정하고 사진만 갈아 끼운다 — 높이가 흔들리지 않는다.
+ * meta 문구는 oscimo.com 사진 캡션과 같은 값이다.
+ */
+export type ProductShot = {
+  src: string;
+  label: string;
+  meta: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+export const tone8Shots: ProductShot[] = [
+  {
+    src: '/images/tone8-playing.jpg',
+    label: '동작',
+    meta: '8 steps · 5 voices',
+    alt: '손으로 노브를 돌려 tone8을 연주하는 모습 — 브레드보드 위의 나노와 택트·노브·점퍼',
+    width: 1080,
+    height: 720,
+  },
+  {
+    src: '/images/tone8-assembled-top.jpg',
+    label: '위에서',
+    meta: '5 tacts · 6 knobs · D9 out',
+    alt: '완성한 tone8 보드를 위에서 내려다본 모습 — 택트 5, 노브 6, 나노, 점퍼',
+    width: 900,
+    height: 600,
+  },
+  {
+    src: '/images/tone8-kit.jpg',
+    label: '키트 한 벌',
+    meta: '9 items · 176 × 46 mm',
+    alt: '키트 구성품을 펼쳐 놓은 모습 — 브레드보드, 점퍼, 나노, 택트, 가변저항, LED, 저항, 잭, USB 케이블',
+    width: 1134,
+    height: 756,
   },
 ];
 

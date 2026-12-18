@@ -45,10 +45,14 @@
 | 파일 | 쓰는 곳 |
 | --- | --- |
 | `hero-lego-style.jpg` | 홈 풀블리드 히어로 (1344×756, 16:9) |
-| `course-oscimo.jpg` · `course-xrover.jpg` · `course-kitiz.jpg` | 코스 카드 3장 (1152×864, 4:3, 같은 배경·조명) |
+| `tone8-assembled-angle.jpg` | oscimo 코스 카드·코스 블록 — tone8 실물 45° (1200×900, 4:3, `#f7f7f7` 스튜디오 톤) |
+| `tone8-playing.jpg` · `tone8-assembled-top.jpg` · `tone8-kit.jpg` | /course 「수업에 쓰는 tone8 한 벌」 3컷 (3:2, oscimo.com 사진 그대로) |
+| `course-xrover.jpg` · `course-kitiz.jpg` | 남은 코스 카드 2장 (1152×864, 4:3, 같은 배경·조명) |
 | `cta-left.png` · `cta-right.png` | 클로징 밴드 양쪽 교구 컷 (배경을 밴드 색 `#f5f5f7`에 정확히 맞춤) |
 
 남은 사진(`kit-*.jpg`)은 2시간 프로그램 카드용 실사다.
+
+tone8 컷은 oscimo.com `lib/product-shots.ts` 의 슬롯 사진(2026-12-17 갱신)을 그대로 가져왔다. 45° 컷만 4:3 칸에 맞춰 위아래 여백을 배경으로 이어 붙였고, `tone8-playing.jpg` 는 히어로 루프 포스터(1280×720)에서 3:2로 잘랐다. 사진을 갈아 끼우려면 oscimo 저장소의 같은 파일을 다시 복사하면 된다.
 
 ## unslop 다듬기 (2026-12-15)
 
