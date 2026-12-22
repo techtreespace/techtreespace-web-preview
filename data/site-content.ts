@@ -92,7 +92,7 @@ export const site = {
    */
   business: {
     representative: '',
-    registrationNumber: '',
+    registrationNumber: '272-81-00623',
     phone: '',
   } as { representative: string; registrationNumber: string; phone: string },
   updatedAt: '2026-12-22',
