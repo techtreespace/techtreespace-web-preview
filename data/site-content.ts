@@ -91,7 +91,7 @@ export const site = {
    * 값이 있는 항목만 푸터에 표시된다(가짜·추정 값 금지).
    */
   business: {
-    representative: '',
+    representative: '신건',
     registrationNumber: '272-81-00623',
     phone: '',
   } as { representative: string; registrationNumber: string; phone: string },
