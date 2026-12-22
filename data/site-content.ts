@@ -106,6 +106,12 @@ export const site = {
   },
 } as const;
 
+/** 문의 폼 백엔드 — Web3Forms(무료 250건/월). access_key는 공개 키다. */
+export const contactFormConfig = {
+  endpoint: 'https://api.web3forms.com/submit',
+  accessKey: 'cf6b074e-56b4-44b1-ab2a-c446c1c00440',
+} as const;
+
 /** 홈 상단 얇은 배너 — 이 객체 하나만 바꾸면 배너가 교체된다. */
 export const heroBanner = {
   tag: '워크숍',

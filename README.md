@@ -25,7 +25,7 @@
 | `/programs` | 대상·차시 표 · 4트랙 · 2시간 프로그램 8종 · 행정 + 클로징 밴드 |
 | `/schedule` | 이달의 출강 6건 · 유형 필터가 붙은 누적 실적 · 디자인씽킹 5단계 + 클로징 밴드 |
 | `/about` | 세계관 3단 · 회사 소개 · 함께한 곳 · 연락처 + 클로징 밴드 |
-| `/contact` | 목적별 문의 폼(출강 / 교구·S2B / 워크숍) → FormSubmit.co 직송, 오피스 정보 |
+| `/contact` | 목적별 문의 폼(출강 / 교구·S2B / 워크숍) → Web3Forms 직송, 오피스 정보 |
 | `/admin` | 데이터 미리보기: 배열별 건수·필드·추가 예시·확인 필요 항목 |
 
 옛 경로 `/brands` · `/labs` → `/course`, `/cases` → `/schedule` 로 리다이렉트한다.
@@ -93,10 +93,13 @@ BASE_URL=https://techtreespace.github.io/techtreespace-web-preview \
 
 1440/390/320 캡처(`screenshots/live_v4_*`), 콘솔 에러·가로 스크롤·깨진 이미지·내부 링크·리다이렉트·필터·모바일 메뉴·문의 폼을 확인한다.
 
-## 문의 폼 (FormSubmit.co)
+## 문의 폼 (Web3Forms)
 
-`components/ContactForm.tsx`는 `https://formsubmit.co/ajax/fairway911@techtreespace.com`으로 JSON POST한다.
-가입·API 키가 없고, **첫 제출 때 `fairway911@techtreespace.com`으로 온 FormSubmit 확인 메일의 링크를 한 번 누르면** 그다음 제출부터 바로 받은편지함에 배달된다(첫 제출분도 확인 후 배달). 스팸 방지는 `_honey` 허니팟이다. 전송 실패 시에만 `mailto:` 링크를 대체 수단으로 띄운다.
+`components/ContactForm.tsx`는 `https://api.web3forms.com/submit`으로 JSON POST한다. `access_key`(`data/site-content.ts`의 `contactFormConfig.accessKey`)는 공개 키(메일 주소 별칭)이고, 무료 250건/월입니다. 스팸 방지는 `botcheck` 허니팟이다.
+
+전송 성공/실패는 폼 아래 인라인 메시지로 보여 주고, 실패 시에만 `mailto:` 링크를 대체 수단으로 띄운다. 접수 메일은 `fairway911@techtreespace.com`으로 온다.
+
+(2026-12-22 처음에는 FormSubmit.co를 붙였으나, 같은 날 FormSubmit 서버가 522/524 타임아웃을 반복해 Web3Forms로 바꿨다.)
 
 ## 사업자 정보
 

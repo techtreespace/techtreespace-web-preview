@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { contactPurposes, site } from '@/data/site-content';
+import { contactFormConfig, contactPurposes, site } from '@/data/site-content';
 
 type Purpose = (typeof contactPurposes)[number]['id'];
 type SendState = 'idle' | 'sending' | 'success' | 'error';
 
 /**
- * FormSubmit.co — 가입·API 키 없이 static 페이지에서 바로 메일로 보낸다.
- * 첫 제출 때 fairway911@techtreespace.com 받은편지함으로 확인 메일이 가고,
- * 그 안의 확인 링크를 한 번 누르면 이후 제출은 바로 배달된다.
+ * Web3Forms — static 페이지에서 가입 없이 바로 메일로 보낸다.
+ * access_key는 공개 키(메일 주소 별칭)이고, 응답은 브라우저에서 바로 받는다.
+ * 무료 250건/월.
  */
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${site.email}`;
+const FORM_ENDPOINT = contactFormConfig.endpoint;
 
 export default function ContactForm() {
   const [purpose, setPurpose] = useState<Purpose>('school');
@@ -71,10 +71,10 @@ export default function ContactForm() {
     setSendState('sending');
     setStatusMessage('');
 
-    const payload: Record<string, string> = {
-      _subject: subject,
-      _template: 'table',
-      _captcha: 'false',
+    const payload: Record<string, string | boolean> = {
+      access_key: contactFormConfig.accessKey,
+      subject: subject,
+      from_name: form.name.trim() ? `${form.name.trim()} (홈페이지 문의)` : '테크트리스페이스 홈페이지',
       '문의 목적': current.label,
       '기관명': form.org,
       '담당자': form.name || '-',
@@ -86,8 +86,8 @@ export default function ContactForm() {
       '예산 범위': form.budget || '미정',
       '문의 내용': form.message || '-',
     };
-    if (form.email.trim()) payload._replyto = form.email.trim();
-    if (honey) payload._honey = honey;
+    if (form.email.trim()) payload.replyto = form.email.trim();
+    if (honey) payload.botcheck = true;
 
     try {
       const res = await fetch(FORM_ENDPOINT, {
@@ -96,7 +96,7 @@ export default function ContactForm() {
         body: JSON.stringify(payload),
       });
       const data = (await res.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
-      const success = res.ok && data?.success !== false && String(data?.success) !== 'false';
+      const success = res.ok && (data?.success === true || String(data?.success) === 'true');
       if (!success) {
         throw new Error(data?.message || `HTTP ${res.status}`);
       }
@@ -179,7 +179,7 @@ export default function ContactForm() {
       <input
         className="hp-field"
         type="text"
-        name="_honey"
+        name="botcheck"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"

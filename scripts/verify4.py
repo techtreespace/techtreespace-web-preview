@@ -170,7 +170,7 @@ try:
         # 문의 폼 → FormSubmit AJAX (검증 중 실발송을 막기 위해 응답을 가로챈다)
         page.goto(f"{UB}/contact/?purpose=kit", wait_until="networkidle")
         page.route(
-            "https://formsubmit.co/**",
+            "https://api.web3forms.com/**",
             lambda route: route.fulfill(
                 status=200,
                 content_type="application/json",
@@ -182,9 +182,9 @@ try:
         page.get_by_role("button", name="문의 보내기").click()
         page.wait_for_selector(".form-status[data-state='success']", timeout=5000)
         report["form_success_ui"] = page.locator(".form-status").inner_text()
-        page.unroute("https://formsubmit.co/**")
+        page.unroute("https://api.web3forms.com/**")
         page.route(
-            "https://formsubmit.co/**",
+            "https://api.web3forms.com/**",
             lambda route: route.fulfill(status=500, content_type="application/json", body='{"success":"false"}'),
         )
         suppress_console[0] = True
@@ -193,7 +193,7 @@ try:
         report["form_error_ui"] = page.locator(".form-status").inner_text()
         report["form_mailto_fallback"] = page.locator("a[href^='mailto:']").count() > 0
         suppress_console[0] = False
-        page.unroute("https://formsubmit.co/**")
+        page.unroute("https://api.web3forms.com/**")
 
         # 작은 화면(320) 가로 스크롤
         ctx3 = browser.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True)
