@@ -3,6 +3,16 @@ import { courses, inquiryHref, nav, site } from '@/data/site-content';
 import { asset } from '@/lib/asset';
 
 export default function SiteFooter() {
+  // 사업자 정보는 신건 님 결정 후 `site.business`에 입력한다.
+  // 비어 있는 항목은 줄 자체를 그리지 않는다(가짜 값 금지).
+  const businessLine = [
+    site.business.representative && `대표 ${site.business.representative}`,
+    site.business.registrationNumber && `사업자등록번호 ${site.business.registrationNumber}`,
+    site.business.phone && `전화 ${site.business.phone}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <footer className="footer">
       <div className="wrap">
@@ -16,6 +26,12 @@ export default function SiteFooter() {
               <br />
               {site.address}
               <br />
+              {businessLine ? (
+                <>
+                  {businessLine}
+                  <br />
+                </>
+              ) : null}
               <a href={`mailto:${site.email}`}>{site.email}</a>
             </p>
             <p className="footer__motto">MAKE × LEARN × PLAY × ?</p>

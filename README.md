@@ -25,7 +25,7 @@
 | `/programs` | 대상·차시 표 · 4트랙 · 2시간 프로그램 8종 · 행정 + 클로징 밴드 |
 | `/schedule` | 이달의 출강 6건 · 유형 필터가 붙은 누적 실적 · 디자인씽킹 5단계 + 클로징 밴드 |
 | `/about` | 세계관 3단 · 회사 소개 · 함께한 곳 · 연락처 + 클로징 밴드 |
-| `/contact` | 목적별 문의 폼(출강 / 교구·S2B / 워크숍) → mailto 생성, 오피스 정보 |
+| `/contact` | 목적별 문의 폼(출강 / 교구·S2B / 워크숍) → FormSubmit.co 직송, 오피스 정보 |
 | `/admin` | 데이터 미리보기: 배열별 건수·필드·추가 예시·확인 필요 항목 |
 
 옛 경로 `/brands` · `/labs` → `/course`, `/cases` → `/schedule` 로 리다이렉트한다.
@@ -92,3 +92,16 @@ BASE_URL=https://techtreespace.github.io/techtreespace-web-preview \
 ```
 
 1440/390/320 캡처(`screenshots/live_v4_*`), 콘솔 에러·가로 스크롤·깨진 이미지·내부 링크·리다이렉트·필터·모바일 메뉴·문의 폼을 확인한다.
+
+## 문의 폼 (FormSubmit.co)
+
+`components/ContactForm.tsx`는 `https://formsubmit.co/ajax/fairway911@techtreespace.com`으로 JSON POST한다.
+가입·API 키가 없고, **첫 제출 때 `fairway911@techtreespace.com`으로 온 FormSubmit 확인 메일의 링크를 한 번 누르면** 그다음 제출부터 바로 받은편지함에 배달된다(첫 제출분도 확인 후 배달). 스팸 방지는 `_honey` 허니팟이다. 전송 실패 시에만 `mailto:` 링크를 대체 수단으로 띄운다.
+
+## 사업자 정보
+
+`data/site-content.ts`의 `site.business`(`representative` · `registrationNumber` · `phone`)는 비어 있고, 값이 있는 항목만 푸터에 그린다. 대표자·사업자등록번호·전화는 신건 님 결정 후 입력한다.
+
+## 이달의 출강 일정 갱신
+
+`monthlySchedule`(`month` · `entries`)만 고친다. 매월 1일 오전 뿅이 네이버웍스 캘린더에서 공개 가능한 기관 일정만 뽑아 갱신·배포한다(개인 일정 제외).

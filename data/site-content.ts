@@ -86,7 +86,16 @@ export const site = {
   address: '서울 광진구 아차산로 623, 3층 303호',
   addressEn: '3F #303, 623 Achasan-ro, Gwangjin-gu, Seoul',
   hours: '평일 10:00–18:00 (수업일 변동)',
-  updatedAt: '2026-12-15',
+  /**
+   * 사업자 정보 — 신건 님 결정 후 입력한다.
+   * 값이 있는 항목만 푸터에 표시된다(가짜·추정 값 금지).
+   */
+  business: {
+    representative: '',
+    registrationNumber: '',
+    phone: '',
+  } as { representative: string; registrationNumber: string; phone: string },
+  updatedAt: '2026-12-22',
   external: {
     oscimo: 'https://oscimo.com',
     oscimoStudio: 'https://oscimo.com/studio',
@@ -100,9 +109,10 @@ export const site = {
 /** 홈 상단 얇은 배너 — 이 객체 하나만 바꾸면 배너가 교체된다. */
 export const heroBanner = {
   tag: '워크숍',
-  title: '12월 tone8 워크숍 · 교사·기관',
-  href: '/contact?purpose=workshop',
-  cta: '신청',
+  title: '다음 회차 소식 받기',
+  href: 'https://oscimo.com/workshop',
+  cta: '알림 신청',
+  external: true,
 } as const;
 
 /** 1차 메뉴 4개 + 우측 CTA 버튼 1개 (Contact 메뉴 없음) */
@@ -135,11 +145,17 @@ export const closingObjects = {
 } as const;
 
 /** 히어로 아래 얇은 신뢰 한 줄 */
-export const proofLine = ['2017 설립', '서울 광진', '자체 교구 3종', '디지털새싹 10개교 이상'];
+export const proofLine = [
+  '2017 설립',
+  '서울 광진',
+  '자체 교구 3종',
+  '디지털새싹 10개교 이상',
+  '2026 하반기 교육기부 진로체험 인증기관',
+];
 
 export const closing = {
   eyebrow: 'For schools',
-  title: ['한 학급부터 시작합니다.', '견적서까지 하루면 됩니다.'],
+  title: ['한 학급부터 시작합니다.', '견적과 행정을 함께 챙깁니다.'],
   note: '기관명 · 대상 · 인원 · 희망 일정만 알려 주세요.',
   cta: { label: '출강·워크숍 문의', href: inquiryHref },
 } as const;
@@ -178,7 +194,7 @@ export const courses: Course[] = [
     sessions: '2–4차시',
     image: '/images/tone8-assembled-angle.jpg',
     short: '부품을 꽂아 악기를 만들고, 6개 노브로 비트를 만듭니다.',
-    body: 'tone8을 조립해 8스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
+    body: 'tone8을 조립해 16스텝 시퀀서로 연주합니다. 회로·소리·리듬을 한 수업에서 다룹니다.',
     facts: [
       { label: '대상', value: '중·고·성인' },
       { label: '차시', value: '2–4차시' },
@@ -263,7 +279,7 @@ export const tone8Shots: ProductShot[] = [
   {
     src: '/images/tone8-playing.jpg',
     label: '동작',
-    meta: '8 steps · 5 voices',
+    meta: '16 steps · 5 voices',
     alt: '손으로 노브를 돌려 tone8을 연주하는 모습 — 브레드보드 위의 나노와 택트·노브·점퍼',
     width: 1080,
     height: 720,
@@ -370,7 +386,7 @@ export const recommendTable = [
 export const adminTrust = [
   {
     label: 'S2B 학교장터',
-    body: '학교장터 등록·견적 대응. 학교 예산으로 진행합니다.',
+    body: '학교장터 등록 준비 중. 학교 예산에 맞춰 견적합니다.',
   },
   {
     label: '증빙·결제',
@@ -378,7 +394,7 @@ export const adminTrust = [
   },
   {
     label: '강사 서류',
-    body: '이력서·개인정보동의서·성범죄경력조회 동의서 완비',
+    body: '이력서·개인정보동의서·성범죄경력조회 동의서 등 요청 서류 제출',
   },
   {
     label: '수업 준비',
@@ -428,7 +444,7 @@ export const cases: CaseEntry[] = [
     client: 'KAIoT협회',
     program: 'Figma UI/UX 강의',
     kind: 'org',
-    note: '만족도 4.52 / 5',
+    note: '강사 평가 4.52 / 5',
     needsReview: '협회 정식 명칭 표기 확인',
   },
   {
@@ -506,7 +522,7 @@ export const monthlySchedule = {
       date: '12.16',
       weekday: '수',
       place: '강일중',
-      program: 'AI·메이커 출강',
+      program: '방문 수업',
     },
     {
       date: '12.17',
@@ -564,6 +580,7 @@ export const about = {
     { label: '설립', value: '2017' },
     { label: '소재', value: '서울 광진구 아차산로 623, 3층 303호' },
     { label: '하는 일', value: '메이커·AI·UI/UX 교육 / 교구 설계' },
+    { label: '인증', value: '2026년 하반기 교육기부 진로체험 인증기관' },
     { label: '코스', value: 'oscimo · xrover · KITIZ' },
     { label: '메일', value: 'fairway911@techtreespace.com' },
     { label: '운영 시간', value: '평일 10:00–18:00 (수업일 변동)' },

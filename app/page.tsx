@@ -24,9 +24,15 @@ export default function HomePage() {
         <div className="notice__inner">
           <span className="notice__tag">{heroBanner.tag}</span>
           <span className="notice__text">{heroBanner.title}</span>
-          <Link className="notice__link" href={heroBanner.href}>
-            {heroBanner.cta} <span aria-hidden>→</span>
-          </Link>
+          {'external' in heroBanner && heroBanner.external ? (
+            <a className="notice__link" href={heroBanner.href} target="_blank" rel="noreferrer">
+              {heroBanner.cta} <span aria-hidden>↗</span>
+            </a>
+          ) : (
+            <Link className="notice__link" href={heroBanner.href}>
+              {heroBanner.cta} <span aria-hidden>→</span>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -138,7 +144,7 @@ export default function HomePage() {
             </tbody>
           </table>
           <p className="matrix__foot">
-            S2B 학교장터 · 전자세금계산서 · 견적서·강의계획서 — 행정 준비는 저희가 합니다.
+            S2B 학교장터 등록 준비 중 · 전자세금계산서 · 견적서·강의계획서 — 행정 준비는 저희가 합니다.
           </p>
 
           <ul className="admin-strip">

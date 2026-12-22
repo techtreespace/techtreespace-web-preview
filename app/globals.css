@@ -1311,6 +1311,35 @@ a.tag:hover {
   max-width: 44ch;
 }
 
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-status {
+  flex: 1 1 100%;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.form-status[data-state='success'] {
+  color: var(--ink);
+}
+
+.form-status[data-state='error'] {
+  color: #b3261e;
+}
+
+.form-foot .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .side-block {
   padding: 16px 0;
   border-top: 1px solid var(--line);

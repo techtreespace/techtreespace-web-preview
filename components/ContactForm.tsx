@@ -4,10 +4,21 @@ import { useEffect, useState } from 'react';
 import { contactPurposes, site } from '@/data/site-content';
 
 type Purpose = (typeof contactPurposes)[number]['id'];
+type SendState = 'idle' | 'sending' | 'success' | 'error';
+
+/**
+ * FormSubmit.co — 가입·API 키 없이 static 페이지에서 바로 메일로 보낸다.
+ * 첫 제출 때 fairway911@techtreespace.com 받은편지함으로 확인 메일이 가고,
+ * 그 안의 확인 링크를 한 번 누르면 이후 제출은 바로 배달된다.
+ */
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${site.email}`;
 
 export default function ContactForm() {
   const [purpose, setPurpose] = useState<Purpose>('school');
-  const [mailto, setMailto] = useState<string | null>(null);
+  const [sendState, setSendState] = useState<SendState>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [fallbackHref, setFallbackHref] = useState<string | null>(null);
+  const [honey, setHoney] = useState('');
   const [form, setForm] = useState({
     org: '',
     name: '',
@@ -33,9 +44,7 @@ export default function ContactForm() {
 
   const current = contactPurposes.find((p) => p.id === purpose)!;
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = `[출강 문의] ${current.label} — ${form.org || '기관 미기재'}`;
+  const buildMailto = (subject: string) => {
     const body = [
       `문의 목적: ${current.label}`,
       `기관명: ${form.org}`,
@@ -50,9 +59,53 @@ export default function ContactForm() {
       '문의 내용:',
       form.message,
     ].join('\n');
-    setMailto(
-      `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-    );
+    return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (sendState === 'sending') return;
+
+    const subject = `[출강 문의] ${current.label} — ${form.org || '기관 미기재'}`;
+    setFallbackHref(buildMailto(subject));
+    setSendState('sending');
+    setStatusMessage('');
+
+    const payload: Record<string, string> = {
+      _subject: subject,
+      _template: 'table',
+      _captcha: 'false',
+      '문의 목적': current.label,
+      '기관명': form.org,
+      '담당자': form.name || '-',
+      '연락처': form.phone || '-',
+      '이메일': form.email || '-',
+      '대상': form.audience,
+      '인원': form.people || '-',
+      '희망 일정': form.date || '-',
+      '예산 범위': form.budget || '미정',
+      '문의 내용': form.message || '-',
+    };
+    if (form.email.trim()) payload._replyto = form.email.trim();
+    if (honey) payload._honey = honey;
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
+      const success = res.ok && data?.success !== false && String(data?.success) !== 'false';
+      if (!success) {
+        throw new Error(data?.message || `HTTP ${res.status}`);
+      }
+      setSendState('success');
+      setStatusMessage('문의가 접수되었습니다. 확인 후 남겨 주신 연락처로 답장드리겠습니다.');
+    } catch {
+      setSendState('error');
+      setStatusMessage('전송에 실패했습니다. 잠시 뒤 다시 시도하시거나 아래 메일 링크로 보내 주세요.');
+    }
   };
 
   return (
@@ -122,18 +175,38 @@ export default function ContactForm() {
         </div>
       </div>
 
+      {/* 스팸 방지용 허니팟 — 사람에게는 보이지 않는다 */}
+      <input
+        className="hp-field"
+        type="text"
+        name="_honey"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honey}
+        onChange={(e) => setHoney(e.target.value)}
+      />
+
       <div className="form-foot">
-        <button className="btn" type="submit">
-          문의 내용 정리 →
+        <button className="btn" type="submit" disabled={sendState === 'sending'}>
+          {sendState === 'sending' ? '보내는 중…' : '문의 보내기 →'}
         </button>
-        {mailto ? (
-          <a className="btn btn--line" href={mailto}>
+        {sendState === 'error' && fallbackHref ? (
+          <a className="btn btn--line" href={fallbackHref}>
             메일 앱으로 보내기 ↗
           </a>
         ) : null}
+        <p
+          className="form-status"
+          data-state={sendState}
+          role="status"
+          aria-live="polite"
+          hidden={!statusMessage}
+        >
+          {statusMessage}
+        </p>
         <p className="form-note">
-          * 이 프리뷰는 서버가 없는 정적 페이지입니다. 버튼을 누르면 내용이 정리되고, 메일 앱으로
-          보내는 링크가 나타납니다.
+          * 제출한 내용은 {site.email}으로 바로 전달됩니다.
         </p>
       </div>
     </form>

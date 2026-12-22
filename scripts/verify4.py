@@ -62,6 +62,19 @@ report = {
     "issues": [],
 }
 
+suppress_console = [False]
+
+
+def on_console(m):
+    # 가짜 500 응답을 돌려주는 오류 UI 테스트에서 나는 콘솔 에러는 제외한다.
+    if m.type == "error" and not suppress_console[0]:
+        report["console_errors"].append(m.text)
+
+
+def on_pageerror(e):
+    if not suppress_console[0]:
+        report["console_errors"].append(str(e))
+
 
 def metrics(page):
     return page.evaluate(
@@ -85,8 +98,8 @@ try:
         # ---------- 데스크톱 1440 ----------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
         page = ctx.new_page()
-        page.on("console", lambda m: m.type == "error" and report["console_errors"].append(m.text))
-        page.on("pageerror", lambda e: report["console_errors"].append(str(e)))
+        page.on("console", on_console)
+        page.on("pageerror", on_pageerror)
         for name, path in pages:
             page.goto(f"{UB}{path}", wait_until="networkidle")
             page.screenshot(path=f"{OUT}/{PREFIX}desktop_{name}_1440.png", full_page=True)
@@ -124,8 +137,8 @@ try:
             viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True
         )
         page = ctx.new_page()
-        page.on("console", lambda m: m.type == "error" and report["console_errors"].append(m.text))
-        page.on("pageerror", lambda e: report["console_errors"].append(str(e)))
+        page.on("console", on_console)
+        page.on("pageerror", on_pageerror)
         for name, path in pages:
             page.goto(f"{UB}{path}", wait_until="networkidle")
             page.screenshot(path=f"{OUT}/{PREFIX}mobile_{name}_390.png", full_page=True)
@@ -154,15 +167,33 @@ try:
         report["filter"] = {"before": before, "after_school": after}
         page.screenshot(path=f"{OUT}/{PREFIX}mobile_schedule_filter_390.png", full_page=False)
 
-        # 문의 폼 → mailto
+        # 문의 폼 → FormSubmit AJAX (검증 중 실발송을 막기 위해 응답을 가로챈다)
         page.goto(f"{UB}/contact/?purpose=kit", wait_until="networkidle")
+        page.route(
+            "https://formsubmit.co/**",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body='{"success":"true","message":"mocked"}',
+            ),
+        )
         page.fill("#org", "테스트중학교")
         page.fill("#people", "24")
-        page.get_by_role("button", name="문의 내용 정리").click()
-        page.wait_for_timeout(300)
-        mailto = page.locator("a[href^='mailto:']").first.get_attribute("href")
-        report["mailto_ok"] = bool(mailto) and "purpose" not in (mailto or "")
-        report["mailto_head"] = (mailto or "")[:120]
+        page.get_by_role("button", name="문의 보내기").click()
+        page.wait_for_selector(".form-status[data-state='success']", timeout=5000)
+        report["form_success_ui"] = page.locator(".form-status").inner_text()
+        page.unroute("https://formsubmit.co/**")
+        page.route(
+            "https://formsubmit.co/**",
+            lambda route: route.fulfill(status=500, content_type="application/json", body='{"success":"false"}'),
+        )
+        suppress_console[0] = True
+        page.get_by_role("button", name="문의 보내기").click()
+        page.wait_for_selector(".form-status[data-state='error']", timeout=5000)
+        report["form_error_ui"] = page.locator(".form-status").inner_text()
+        report["form_mailto_fallback"] = page.locator("a[href^='mailto:']").count() > 0
+        suppress_console[0] = False
+        page.unroute("https://formsubmit.co/**")
 
         # 작은 화면(320) 가로 스크롤
         ctx3 = browser.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True)

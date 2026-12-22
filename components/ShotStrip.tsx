@@ -3,7 +3,7 @@ import type { ProductShot } from '@/data/site-content';
 
 /**
  * 제품 실물 컷 띠 — 같은 3:2 칸을 헤어라인 하나로 붙인다.
- * 사진 위에는 캡션 한 줄(`fig. 01 · 동작 · 8 steps · 5 voices`)만 둔다.
+ * 사진 위에는 캡션 한 줄(`fig. 01 · 동작 · 16 steps · 5 voices`)만 둔다.
  */
 export default function ShotStrip({ shots }: { shots: ProductShot[] }) {
   return (
